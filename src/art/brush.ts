@@ -27,7 +27,7 @@ export function random(seed: number): () => number {
 export interface Frame {
   width: number;
   edge: number;
-  palaceScale: number;
+
   streetScale: number;
   wallScale: number;
 }
@@ -35,7 +35,7 @@ export interface Frame {
 export function framing(width: number): Frame {
   return {
     width, edge: width / 2,
-    palaceScale: Math.min(1.02, width / 975),
+
     streetScale: Math.min(1.1, width / 865),
     wallScale: Math.min(1.18, width / 840),
   };

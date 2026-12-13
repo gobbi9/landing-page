@@ -9,7 +9,7 @@ const url = pathToFileURL(resolve('proof-frames/proof/index.html')).href;
 const browser = await launch();
 const errors: string[] = [];
 const sizes = [[390, 844], [768, 1024], [1440, 900]];
-const stops = [0, 6, 14, 16, 18, 25, 37, 44, 50, 56, 59, 65, 75, 84, 100];
+const stops = [0, 6, 14, 16, 18, 25, 37, 44, 47, 50, 56, 59, 65, 75, 77, 84, 90, 100];
 await mkdir('proof-frames', { recursive: true });
 
 async function move(page: Page, percent: number): Promise<void> {
@@ -25,8 +25,19 @@ async function stills(page: Page): Promise<void> {
   assert(await page.evaluate(async () => {
     const images = Array.from(document.images);
     await Promise.all(images.map(i => i.decode()));
-    return images.length === 2 && images.every(i => i.naturalWidth && i.clientWidth);
+    return images.length === 3 && images.every(i => i.naturalWidth && i.clientWidth);
   }));
+}
+
+async function checkDryBackground(page: Page, start: number, end: number, x: number, y: number): Promise<void> {
+  const sheet = await page.locator('canvas').boundingBox();
+  assert(sheet);
+  const clip = { x: sheet.x + sheet.width*x, y: sheet.y + sheet.height*y,
+    width: sheet.width*.115, height: sheet.height*.058 };
+  await move(page, start);
+  const before = await page.screenshot({ clip });
+  await move(page, end);
+  assert(before.equals(await page.screenshot({ clip })), `Background repainted at ${start}–${end}%`);
 }
 
 async function scrollBothWays(page: Page, mobile: boolean): Promise<void> {
@@ -75,6 +86,10 @@ async function review(width: number, height: number): Promise<void> {
     await move(page, p);
     assert((await page.screenshot()).equals(images.get(p)!), `Reversal changed ${width} at ${p}%`);
   }
+  // Roof and lawn samples outside the foreground outlines must already be dry.
+  await checkDryBackground(page, 47, 65, .09, .31);
+  await checkDryBackground(page, 77, 100, .62, .852);
+  await move(page, 0);
   const play = page.getByRole('button');
   await play.click();
   await page.waitForFunction(() => document.querySelector('input')!.valueAsNumber >= 2);
@@ -118,7 +133,7 @@ try {
     await page.goto(url);
     await stills(page);
     await page.close();
-    console.log(mode, 'both stills visible');
+    console.log(mode, 'all three stills visible');
   }
   assert.deepEqual(errors, []);
 } finally {

@@ -6,11 +6,11 @@ import { launch } from './browser.ts';
 import { address, routes, languages, type Language } from './pages.ts';
 import { preview } from './preview.ts';
 
-const views = ['rio', 'rio-tall', 'bavaria', 'bavaria-tall'];
+const views = ['rio', 'braunschweig', 'karlsruhe'].flatMap(city => [city, `${city}-tall`, `places/${city}`]);
 const photos = ['then', 'then-small', 'now', 'now-small'].map(name => `portraits/${name}`);
-const pages = ['index.html', 'de/index.html', 'stack/index.html', 'de/stack/index.html'];
+const pages = ['index.html', 'de/index.html', 'cv/index.html', 'de/cv/index.html', 'stack/index.html', 'de/stack/index.html'];
 const expected = [...pages, ...[...views, ...photos].map(file => `${file}.webp`),
-  'site.css', 'journey.js', 'language.js', 'robots.txt', 'llms.txt', 'sitemap.xml'];
+  'site.css', 'theme.js', 'favicon.svg', 'journey.js', 'language.js', 'robots.txt', 'llms.txt', 'sitemap.xml'];
 
 async function audit(): Promise<void> {
   const files = await readdir('dist', { recursive: true, withFileTypes: true });
@@ -35,9 +35,11 @@ async function audit(): Promise<void> {
     for (const match of text.matchAll(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi)) {
       assert(match[0] === 'g@gobbi.info', `Unapproved address in ${name}`);
     }
-    assert(!/tel:|telephone|op:\/\/|\/Users\/|cv-\d{4}|\.pdf\b|portrait-young|profile-picture|https?:\/\/jobs\./i.test(text), `Private material in ${name}`);
+    assert(!/tel:|telephone|op:\/\/|\/Users\/|cv-\d{4}|\.pdf\b|portrait-young|profile-picture|https?:\/\/jobs\.|Gobbi [a-z]{2,3} [A-Z]\w+|Hohenschwangau|bavaria/i.test(text), `Private material in ${name}`);
     if (!name.endsWith('.js') && !name.endsWith('.css')) {
-      assert(!/\+?\d(?:[\s()./-]*\d){9,}/.test(text), `Check long number in ${name}`);
+      // The Rio photographer's Flickr URL contains a ten-digit photo ID.
+      const content = text.replace('href="https://www.flickr.com/photos/41919410@N07/9125835499/"', '');
+      assert(!/\+?\d(?:[\s()./-]*\d){9,}/.test(content), `Check long number in ${name}`);
     }
   }
   for (const file of ['llms.txt', 'sitemap.xml']) {
@@ -53,7 +55,7 @@ async function layout(page: Page): Promise<void> {
   assert.equal(await page.locator('img:not([alt]), img[alt=""]').count(), 0);
 }
 
-async function metadata(page: Page, lang: Language, route: '/' | '/stack/'): Promise<void> {
+async function metadata(page: Page, lang: Language, route: typeof routes[number]): Promise<void> {
   await layout(page);
   assert.equal(await page.locator('html').getAttribute('lang'), lang);
   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://gobbi.info' + address(route, lang));
@@ -63,9 +65,18 @@ async function metadata(page: Page, lang: Language, route: '/' | '/stack/'): Pro
   }
   const person = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
   assert.equal(person.email, 'g@gobbi.info');
+  assert.equal(person.name, 'Guilherme Gobbi');
+  assert.equal(await page.locator('link[rel=icon]').getAttribute('href'), '/favicon.svg');
+  if (route === '/cv/') {
+    assert.equal(await page.locator('.resume section:first-of-type article').count(), 8);
+    for (const fact of ['SoftDeCC', 'CAPGov', '2014', 'CEFET/RJ', 'DUX Healthcare']) {
+      assert((await page.locator('.resume').innerText()).includes(fact));
+    }
+  }
   assert.equal(person.jobTitle, lang === 'en' ? 'Software developer' : 'Softwareentwickler');
   assert.equal(await page.locator('.languages [aria-current]').getAttribute('hreflang'), lang);
   if (route === '/') {
+    assert.equal(await page.locator('img[src^="/places/"]').count(), 0, 'Reference photos must not be used on the portfolio');
     assert.equal(await page.locator('a[href^="mailto:"]').getAttribute('href'), 'mailto:g@gobbi.info');
     assert.equal(await page.locator('.email').innerText(), 'g@gobbi.info');
   } else {
@@ -77,7 +88,7 @@ async function checkStills(page: Page): Promise<void> {
   await page.locator('.still').first().waitFor({state: 'visible'});
   assert(await page.locator('canvas').isHidden());
   const pictures = page.locator('.still img, .portraits img');
-  assert.equal(await pictures.count(), 4);
+  assert.equal(await pictures.count(), 5);
   for (const photo of await pictures.all()) {
     assert(await photo.isVisible());
     await photo.scrollIntoViewIfNeeded();
@@ -106,24 +117,37 @@ async function review(page: Page, base: string, width: number, lang: Language): 
     return parseFloat(value) > .2 && parseFloat(value) < 12;
   });
   await replay.press('Escape');
-  await page.locator('button:not(.playing)').waitFor();
-  await page.locator('.actions a').first().press('Enter');
+  await page.locator('.art-controls button:not(.playing)').waitFor();
+  await page.locator('.actions a[href="#work"]').press('Enter');
   await page.waitForURL(url => url.hash === '#work');
   await page.locator('.now.revealed').waitFor();
+  assert.equal(await page.locator('.location').innerText(), 'Braunschweig');
+  assert((await page.locator('#work').innerText()).includes('JITpay'));
   await page.screenshot({path: `${prefix}-work.png`});
   await renderAt(page, '#contact');
   assert.equal(await page.locator('.now').getAttribute('aria-hidden'), 'false');
   assert.equal(await page.locator('.now figcaption').innerText(), lang === 'de' ? 'Heute' : 'Now');
-  assert((await page.locator('.location').innerText()).includes('Hohenschwangau'));
+  assert.equal(await page.locator('.location').innerText(), 'Karlsruhe');
   assert(await page.locator('canvas').evaluate(node => {
     const box = node.getBoundingClientRect();
     return box.top >= 0 && box.bottom <= innerHeight;
   }), 'Canvas left the viewport');
   await page.screenshot({path: `${prefix}-contact.png`});
-  await renderAt(page, '#journey');
+  await renderAt(page, '#experience');
+  assert.equal(await page.locator('.timeline li').count(), 8);
   assert.equal(await page.locator('.then').getAttribute('aria-hidden'), 'false');
   assert.equal(await page.locator('.location').innerText(), 'Rio de Janeiro');
   await layout(page);
+  await renderAt(page, '#top');
+  await page.locator('#theme').press('Enter');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  await page.screenshot({path: `${prefix}-dark.png`});
+  await page.locator('.actions .primary').click();
+  await metadata(page, lang, '/cv/');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  await page.screenshot({path: `${prefix}-cv.png`});
+  await page.locator('#theme').click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
 }
 
 await audit();
@@ -144,9 +168,10 @@ try {
     console.log(width, 'px: EN/DE layout, contact, keyboard and portrait reversal OK');
     await page.close();
   }
-  const page = await browser.newPage();
+  const page = await browser.newPage({colorScheme: 'dark'});
   page.setDefaultTimeout(8000);
   await page.goto(`${base}/?ref=cv&lang=en#contact`);
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   await page.locator('.now.revealed').waitFor();
   await page.locator('a[hreflang=de]').press('Enter');
   await page.waitForURL(`${base}/?ref=cv&lang=de#contact`);
@@ -156,6 +181,7 @@ try {
   await page.locator('#contact .note a').click();
   await page.waitForURL(`${base}/stack/?ref=cv&lang=de`);
   await metadata(page, 'de', '/stack/');
+  assert.equal(await page.locator('.comparison img[src^="/places/"]').count(), 3);
   await page.screenshot({path: 'proof-frames/stack-de.png'});
   await page.locator('footer a').click();
   await page.waitForURL(`${base}/?ref=cv&lang=de`);
@@ -174,6 +200,8 @@ try {
       await fallback.goto(base + address('/', lang));
       await metadata(fallback, lang, '/');
       await checkStills(fallback);
+      await fallback.locator('.actions .primary').click();
+      await metadata(fallback, lang, '/cv/');
       await fallback.locator('footer a').click();
       await metadata(fallback, lang, '/stack/');
       await fallback.locator('footer a').click();

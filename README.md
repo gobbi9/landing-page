@@ -1,10 +1,10 @@
 # From Rio to Germany · Von Rio nach Deutschland
 
-A bilingual static portfolio with a scroll-driven WebGL 2 watercolor. The cover shows Rio. Follow the story to repaint the landscape, or select **Play painting** to watch the complete 38-second sequence from blank paper. Scrolling interrupts playback. With reduced motion, unavailable WebGL or disabled scripts, the two paintings and portraits are separate stills.
+Guilherme Gobbi’s bilingual portfolio, public CV and technology notes. Three original WebGL 2 watercolors follow the journey from Rio to Braunschweig and Karlsruhe. Select **Play journey** to watch the 38-second sequence from blank paper. Scrolling interrupts playback. With reduced motion, unavailable WebGL or disabled scripts, all three places and both portraits appear as stills. The site follows the system color scheme and remembers a manual override locally.
 
 ## Rebuild and review
 
-Use Node.js 26 and npm. The build runs the renderer in Playwright's Chromium headless shell to export both views in landscape and portrait. Only the initial install needs network access.
+Use Node.js 26 and npm. The build runs the renderer in Playwright's Chromium headless shell to export each watercolor in landscape and portrait. Only the initial install needs network access.
 
 ```nu
 mise exec -- npm ci
@@ -14,11 +14,12 @@ mise exec -- npm test
 mise exec -- npm run preview
 ```
 
-`npm run preview` builds and serves `dist/` on a loopback port, prints the address and opens the default browser on macOS. Use Ctrl-C to stop. Use this preview instead of opening `dist/index.html` directly: `/` and `/stack/` select the German documents only when the first `lang` parameter is exactly `de`. The URL stays unchanged.
+`npm run preview` builds and serves `dist/` on a loopback port, prints the address and opens the default browser on macOS. Use Ctrl-C to stop. Use this preview instead of opening `dist/index.html` directly: `/`, `/cv/` and `/stack/` select the German documents only when the first `lang` parameter is exactly `de`. The URL stays unchanged.
 
 `npm test` checks the last site build for unexpected files and private contact information, then exercises playback, portrait reversal, keyboard access, deep links, language switching, metadata and fallbacks at phone, tablet and desktop sizes. Screenshots go to `proof-frames/`.
 
 - `tools/pages.ts` contains the approved copy, public facts, language links and discovery files.
+- `tools/career.ts` contains only allowlisted professional, educational and language details. The CV is HTML, not a copy or download of the private CV.
 - `tools/inventory.ts` describes the shared tool list. Planned delivery services are labeled separately until verified.
 - `src/portraits/` contains only cropped WebP derivatives. The private CV and original photos are not needed to build.
 
@@ -26,13 +27,19 @@ mise exec -- npm run preview
 
 On macOS, `mise exec -- npm run proof` builds and opens `proof-frames/proof/index.html` without modifying `dist/`. Scroll in either direction or use the slider and arrow keys, Home and End.
 
-`mise exec -- npm run test:proof` rebuilds the proof. It captures 15 stops at 390 × 844, 768 × 1024 and 1440 × 900 CSS pixels in `proof-frames/`. Compare the sketch (14%), first warm marks (16%), plaster (25%), finished Rio (37%), test glazes (44%), Bavarian hills and trees before the castle (56%), new towers (65–75%) and final painting (100%). It checks pixel equality on reversal and midpoint reload, exercises play/pause, touch, wheel and keyboard input, and checks the stills after context loss and with missing capabilities. Frame intervals are local headless measurements, not physical device benchmarks.
+`mise exec -- npm run test:proof` rebuilds the proof. It captures 18 stops at 390 × 844, 768 × 1024 and 1440 × 900 CSS pixels in `proof-frames/`. Compare the sketch (14%), first warm marks (16%), finished Rio (37%), Burgplatz (47%), Brunswick Lion (65%), garden (77%) and Karlsruhe Palace (100%). A pixel test checks that the background remains dry while each landmark is painted. It checks pixel equality on reversal and midpoint reload, exercises play/pause, touch, wheel and keyboard input, and checks the stills after context loss and with missing capabilities. Frame intervals are local headless measurements, not physical device benchmarks.
 
 ## Drawing
 
-- `src/art/rio.ts` and `src/art/bavaria.ts` place the landmarks. `brush.ts` and `air.ts` provide seeded pen strokes, pigment shapes, clouds and foliage.
+- `src/art/rio.ts` places the Rio landmarks. `brush.ts` and `air.ts` provide seeded pen strokes, pigment shapes, clouds and foliage.
 - `src/art/session.ts` choreographs the sketch, color trials, overpainting and final accents. `src/art/strokes.ts` turns each path into a variable-width ribbon timed by distance along the stroke.
-- `src/art/wall.ts` pairs sections of the roofline and parapet. The shared foreground moves independently of the mountain and palace.
-- `src/painting.ts` caches dry strokes and replays the wet ones at the current progress. `src/shaders.ts` accumulates the four pigment loads, shades the washes at reduced resolution and composites timed ink at display scale.
+- `src/art/terraces.ts` draws the Rio foreground terraces. `src/art/braunschweig.ts` and `src/art/karlsruhe.ts` define separate background, sketch and subject geometry for the German scenes.
+- `src/painting.ts` caches dry strokes and replays the wet ones at the current progress. `src/shaders.ts` shades the washes at reduced resolution and composites the timed ink layers at display scale. No photographic data enters WebGL.
 
-The build and review images are local outputs, not source assets. No reference photos are needed to build or view the proof.
+## Photographs
+
+Reference images in `src/places/` are served locally on the technology page only. Their licenses are independent of the software. All three were converted to WebP and stripped of metadata. The German images were also cropped and resized.
+
+- `rio.webp`: [Favela com Cristo ao fundo](https://www.flickr.com/photos/41919410@N07/9125835499/) by caoscarioca, via [TourbyTransit](https://www.tourbytransit.com/rio-de-janeiro/things-to-do/Favelas), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The full photograph appears on the technology page; the watercolor is drawn separately.
+- `braunschweig.webp`: [Braunschweiger Löwe](https://commons.wikimedia.org/wiki/File:Braunschweiger_L%C3%B6we_-_Braunschweig,_Germany_-_DSC04542.JPG) by Daderot, [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+- `karlsruhe.webp`: [Karlsruher Schloss, Frontansicht](https://commons.wikimedia.org/wiki/File:Karlsruher_Schloss,_Frontansicht.jpg) by Nixus Minimax. Original and adaptation licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

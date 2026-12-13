@@ -1,11 +1,11 @@
 import { clamp, mix, random, seed, type Path, type Point } from './brush.ts';
 
-// Four independent loads on the brush: Rio, fresh blue, ochre and leaf green.
+// The three German passes have independent pigment loads on each sheet.
 export type Load = [number, number, number, number];
 export const rioWash: Load = [1, 0, 0, 0];
-export const blueWash: Load = [0, 1, 0, 0];
-export const ochreWash: Load = [0, 0, 1, 0];
-export const leafWash: Load = [0, 0, 0, 1];
+export const groundWash: Load = [0, 1, 0, 0];
+export const shapeWash: Load = [0, 0, 1, 0];
+export const detailWash: Load = [0, 0, 0, 1];
 
 function length(path: Path): number {
   let distance = 0;

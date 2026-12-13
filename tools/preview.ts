@@ -2,10 +2,11 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import { extname } from 'node:path';
+import { routes } from './pages.ts';
 
 const types: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.webp': 'image/webp', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
 };
 
 export function preview(): Server {
@@ -13,9 +14,9 @@ export function preview(): Server {
     try {
       const url = new URL(request.url ?? '/', 'http://localhost');
       let path = url.pathname;
-      if (path === '/' || path === '/stack/') {
+      if (routes.some(route => route === path)) {
         path = `${url.searchParams.get('lang') === 'de' ? '/de' : ''}${path}index.html`;
-      } else if (!/^\/(?:portraits\/)?[a-z-]+\.(css|js|webp|xml|txt)$/.test(path)) {
+      } else if (!/^\/(?:(?:portraits|places)\/)?[a-z-]+\.(css|js|webp|svg|xml|txt)$/.test(path)) {
         response.writeHead(404).end();
         return;
       }

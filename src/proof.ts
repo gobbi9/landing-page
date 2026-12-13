@@ -63,7 +63,7 @@ function update(now: number): void {
   range.valueAsNumber = p * 100;
   range.style.setProperty('--travel', `${p * 100}%`);
   if (position.value !== `${percent}%`) position.value = `${percent}%`;
-  place.textContent = p < .4 ? 'Rio de Janeiro' : p < .65 ? 'Atlantic crossing' : 'Hohenschwangau, Bavaria';
+  place.textContent = p < .404 ? 'Rio de Janeiro' : p < .54 ? 'Atlantic crossing' : p < .8 ? 'Braunschweig' : 'Karlsruhe';
   const playing = playingSince !== undefined;
   const start = p === 0 && !playing;
   play.textContent = playing ? 'Pause' : start ? 'Play painting' : p === 1 ? 'Replay' : 'Play';

@@ -1,10 +1,13 @@
 import { mix, random, seed, type Frame, type Path, type Point } from './brush.ts';
 import { nearRow, ridge, silhouette, summitRow, terraceRow } from './rio.ts';
-import { spans } from './wall.ts';
-import { blueWash, leafWash, ochreWash, rioWash, Strokes, type Load } from './strokes.ts';
+import { spans } from './terraces.ts';
+import { detailWash, groundWash, shapeWash, rioWash, Strokes, type Load } from './strokes.ts';
+import { lionStudy } from './braunschweig.ts';
+import { palaceStudy } from './karlsruhe.ts';
 
 export const rioComplete = .365;
-export const finished = .93;
+export const lionComplete = .632;
+export const finished = .955;
 
 // Group neighboring terraces around the pools of sunlight rather than visiting
 // one storey at a time. Keep the same landmarks for both pen and brush.
@@ -70,38 +73,6 @@ function pencilRio(f: Frame): Strokes {
   return pen;
 }
 
-function pencilCastle(f: Frame): Strokes {
-  const pen = new Strokes(), s = f.palaceScale;
-  const local = (path: Path): Path => path.map(([x, y]) => [x * s, 704 + (y - 704) * s]);
-  const drafts: Path[] = [], corners: Path[] = [], bays: Path[] = [];
-  for (const [x, y, w] of [[-413, 264, 105], [-151, 176, 116], [301, 249, 111]]) {
-    drafts.push(local([[x + 9, 682], [x - 7, y + 34], [x + w, y + 6], [x + w + 11, 580]]));
-    const profile: Path = [[x, 630], [x + 1, y + 70], [x - 5, y + 41]];
-    for (let j = 0; j < 4; j++) {
-      const u = x - 5 + j * (w + 10) / 4;
-      profile.push([u, y + 2], [u + 17, y], [u + 17, y + 22], [u + 28, y + 21]);
-    }
-    profile.push([x + w + 4, y + 44], [x + w, y + 59], [x + w + 1, 654]);
-    corners.push(local(profile));
-    for (let i = 0; i < 4; i++) {
-      const u = x + w * .36, v = y + 92 + i * 70;
-      bays.push(local([[u, v + 37], [u, v], [u + 12, v - 5], [u + 25, v], [u + 25, v + 39], [u, v + 37]]));
-    }
-  }
-  drafts.push(local([[-423, 367], [-111, 228], [372, 314]]), local([[-387, 486], [-132, 397], [391, 471]]));
-  corners.push(local([[-307, 310], [-145, 261]]), local([[-35, 252], [315, 310]]));
-  for (const x of [-276, -212, 74, 115, 154, 211, 266]) {
-    for (const y of [392, 477]) {
-      const v = y + Math.abs(x + 45) * .154;
-      bays.push(local([[x - 4, v + 46], [x, v], [x + 26, v - 1], [x + 27, v + 49], [x, v + 47]]));
-    }
-  }
-  pen.sketch(drafts, .562, .587, 2.8, .5);
-  pen.sketch(corners, .587, .632, 3.1, .94);
-  pen.sketch(bays, .632, .706, 2.05, .86);
-  return pen;
-}
-
 // Work out from the light at the horizon, lifting and changing sides while
 // the last patch is wet. Horizontal positions follow the width of the sheet.
 function sky(brush: Strokes, e: number, load: Load, start: number, end: number): void {
@@ -158,74 +129,57 @@ function rioPainting(brush: Strokes, f: Frame): void {
   }
 }
 
-function bavarianGround(brush: Strokes, f: Frame): void {
-  const e = f.edge, peak = -Math.min(282, e * .34);
-  for (let i = 0; i < 16; i++) {
-    const y = i * 7 + brush.roll() * 18;
-    brush.run([[e * (.67 + brush.roll() * .32), 91 + y], [e * .45, 157 + y], [e * .08, 208 + y],
-      [peak - 77 + brush.roll() * 157, 197 + y]], .404, .432, 8 + brush.roll() * 19, blueWash, .29);
-  }
-  brush.run([[peak - 71, 267], [peak + 96, 329], [e * .68, 252]], .432, .441, 89, blueWash, .65);
-  brush.run([[e, 900], [e * .87, 763], [e * .73, 552], [e * .91, 321]], .441, .45, 163, leafWash, .72);
-  brush.run([[-e, 475], [-e * .81, 611], [-e * .92, 791], [-e * .33, 873]], .45, .459, 199, leafWash, .72);
-  sky(brush, e, blueWash, .459, .485);
-  brush.run([[peak - 199, 476], [peak - 67, 221], [peak + 3, 135], [peak + 242, 164]], .485, .49, 203, blueWash);
-  brush.run([[-e - 170, 359], [-.54 * e, 416], [.02 * e, 382], [e + 170, 429]], .49, .498, 262, blueWash);
-  brush.run([[e + 175, 492], [.58 * e, 536], [-.31 * e, 518], [-e - 177, 445]], .498, .506, 244, blueWash);
-
-  // Build the two framing canopies and carry the green into the garden before
-  // touching the ochre. Leave the centre open for the surviving Rio terraces.
-  const inner = Math.max(0, 421 * f.palaceScale - 192);
-  const n = Math.ceil((e - inner) / 58) + 1;
-  for (let i = 0; i < n; i++) {
-    for (const side of [-1, 1]) {
-      const x = side * (e - i * 58);
-      const t = .506 + (2 * i + (side > 0 ? 1 : 0)) * .03 / (2 * n);
-      const path: Path = [];
-      for (let j = 0; j <= 12; j++) path.push([x + brush.roll() * 40 - 20, 827 - j * 56]);
-      brush.run(i % 2 ? path.reverse() : path, t, t + .004, 191, leafWash);
-    }
-  }
-  for (const side of [1, -1]) {
-    const x = side * (e + 160), t = side > 0 ? .536 : .548;
-    brush.run([[x, 896], [x * .62, 842], [x * .21, 867], [-x * .48, 824]], t, t + .006, 226, leafWash);
-    brush.run([[-x * .42, 759], [x * .33, 723], [x, 664]], t + .006, t + .012, 179, leafWash);
-  }
+// The square and garden are complete paintings of the space behind each
+// subject. Their last strokes dry before the first construction line.
+function ground(b: Strokes, f: Frame, start: number, end: number): void {
+  const e = f.edge + 125;
+  const wash: Path[] = [
+    [[e, 374], [.38*e, 334], [0, 440], [-e, 376]],
+    [[-e, 551], [-.7*e, 413], [-.24*e, 172], [.26*e, 89]],
+    [[e, 45], [.67*e, 232], [.12*e, 328], [-e, 220]],
+    [[-e, 75], [0, 63], [e, 4]],
+    [[e, 165], [.39*e, 276], [-.05*e, 141], [-e, 174]],
+    [[-.22*e, 903], [-.62*e, 726], [-e, 468]],
+    [[e, 542], [.56*e, 735], [0, 693], [-e, 756]],
+    [[-e, 553], [.36*e, 495], [e, 369]],
+    [[e, 855], [.63*e, 890], [-.21*e, 840], [-e, 886]],
+    [[-e, 632], [-.42*e, 652], [.38*e, 562], [e, 652]],
+  ];
+  const dt = (end - start) / wash.length;
+  wash.forEach((path,i) => b.run(path, start + i*dt, start + (i+1)*dt, 293, groundWash));
 }
 
-function castle(brush: Strokes, f: Frame): void {
-  const s = f.palaceScale;
-  const local = (path: Path): Path => path.map(([x, y]) => [x * s, 704 + (y - 704) * s]);
-  brush.run(local([[-364, 605], [-372, 383], [-354, 310]]), .576, .594, 99 * s, ochreWash, .46);
-  for (let i = 0; i < 9; i++) {
-    const y = i * 14;
-    brush.run(local([[-365 + brush.roll() * 65, 399 + y], [-141, 313 + y], [183 + brush.roll() * 94, 359 + y]]),
-      .594, .611, (16 + brush.roll() * 15) * s, ochreWash, .36);
-  }
-  for (const [x, y, t] of [[-369, 224, .612], [354, 207, .649], [-94, 128, .695]]) {
-    brush.run(local([[x, 730], [x - 5, 583], [x + 6, 401], [x, y]]), t, t + .022, 151 * s, ochreWash);
-    brush.run(local([[x + 22, y], [x + 3, 421], [x + 49, 749]]), t + .022, t + .034, 116 * s, ochreWash);
-  }
-  for (const [x, v, t] of [[-240, 284, .626], [58, 238, .66], [215, 275, .678]]) {
-    for (let i = 0; i < 4; i++) {
-      const u = x - 73 + 50 * i;
-      const path = local([[u, v - 28], [u + 7, 479], [u - 4, 742]]);
-      brush.run(i % 2 ? path.reverse() : path, t + i * .006, t + (i + 1) * .006, 112 * s, ochreWash);
-    }
-  }
-  // Pick up the shadowed returns and parapets, staying within the architecture.
-  for (const [x, y, t] of [[-393, 238, .73], [354, 224, .743], [-76, 149, .756]]) {
-    brush.run(local([[x - 11, 792], [x, 489], [x, y - 82]]), t, t + .013, 261 * s, ochreWash);
-  }
-  brush.run(local([[-655, 638], [-315, 601], [7, 653], [615, 627]]), .769, .783, 253 * s, ochreWash);
-  brush.run(local([[538, 379], [120, 359], [-89, 269], [-537, 396]]), .783, .804, 267 * s, ochreWash);
-  brush.run(local([[-70, 171], [-87, 90], [-158, 129]]), .878, .91, 94 * s, ochreWash);
+function bronze(b: Strokes): void {
+  b.run([[-256,910],[-149,655],[125,561],[217,722],[166,953]],.499,.514,223,shapeWash);
+  b.run([[94,414],[124,311],[144,174],[208,153]],.514,.526,190,shapeWash);
+  b.run([[164,311],[-122,362],[-211,569]],.526,.539,178,shapeWash);
+  b.run([[-93,946],[-22,637],[109,398],[148,155]],.539,.554,245,shapeWash);
+  b.run([[195,118],[117,166],[63,274],[146,358]],.552,.563,135,detailWash);
+  b.run([[165,302],[61,345],[-136,392],[-220,570]],.564,.578,162,detailWash);
+  b.run([[-267,704],[203,574],[124,905]],.578,.594,214,detailWash);
 }
 
-export function session(f: Frame): { washes: Strokes; rio: Strokes; castle: Strokes } {
-  const washes = new Strokes();
-  rioPainting(washes, f);
-  bavarianGround(washes, f);
-  castle(washes, f);
-  return { washes, rio: pencilRio(f), castle: pencilCastle(f) };
+function gold(b: Strokes, f: Frame): void {
+  const e = f.edge + 88;
+  b.run([[-e,587],[-255,487],[0,538],[e,370]],.798,.815,270,shapeWash);
+  b.run([[0,579],[-17,342],[14,183]],.815,.826,182,shapeWash);
+  b.run([[e,671],[229,590],[-171,615],[-e,410]],.826,.844,245,shapeWash);
+  b.run([[-e,289],[-198,410],[105,347],[e,428]],.844,.856,208,shapeWash);
+  b.run([[-33,159],[31,307],[-8,558],[55,677]],.857,.871,182,detailWash);
+  b.run([[0,573],[-236,454],[-e,615]],.871,.881,186,detailWash);
+  b.run([[e,375],[299,557],[-109,491]],.881,.896,222,detailWash);
+  b.run([[-e,621],[-198,588],[0,682],[e,578]],.896,.909,149,detailWash);
+}
+
+export function session(f: Frame): { washes: Strokes; study: Strokes }[] {
+  const rio = new Strokes(), lion = new Strokes(), palace = new Strokes();
+  const braunschweig = new Strokes(), karlsruhe = new Strokes();
+  rioPainting(rio,f);
+  ground(lion, f, .404, .457);
+  lionStudy(braunschweig, f);
+  bronze(lion);
+  ground(palace, f, .696, .753);
+  palaceStudy(karlsruhe, f);
+  gold(palace,f);
+  return [{ washes: rio, study: pencilRio(f) }, { washes: lion, study: braunschweig }, { washes: palace, study: karlsruhe }];
 }

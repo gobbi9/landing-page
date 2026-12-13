@@ -14,6 +14,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const noise = random(seed);
 const fibres = Array.from({ length: 51 }, () => (noise() - .5) * 5);
 let scene: ReturnType<typeof painting> | undefined;
+
 let frame = 0;
 let anchors: { y: number; p: number }[] = [];
 let playingSince: number | undefined;
@@ -92,14 +93,14 @@ function update(time: number): void {
       if (!gl) return fallback();
       scene = painting(gl);
     }
-    scene.draw(p);
+    scene.draw(p, document.documentElement.dataset.theme === 'dark');
   } catch (error) {
     console.warn('Using the still illustrations', error);
     fallback();
     return;
   }
   portrait(p);
-  const caption = p < .404 ? place.dataset.rio : p < .65 ? place.dataset.crossing : place.dataset.bavaria;
+  const caption = p < .404 ? 'Rio de Janeiro' : p < .54 ? place.dataset.crossing : p < .8 ? 'Braunschweig' : 'Karlsruhe';
   if (place.textContent !== caption) place.textContent = caption!;
   landscape.style.setProperty('--progress', `${100 * p}%`);
   const playing = playingSince !== undefined;
@@ -154,4 +155,5 @@ document.addEventListener('visibilitychange', () => document.hidden ? pause() : 
 reduced.addEventListener('change', start);
 const observer = new ResizeObserver(measure);
 for (const node of [canvas, ...sections]) observer.observe(node);
+addEventListener('themechange', schedule);
 start();

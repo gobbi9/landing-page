@@ -1,8 +1,10 @@
 import { Brush, ease, framing, height, seed, type Frame, type Sheet } from './art/brush.ts';
 import { rio } from './art/rio.ts';
-import { forest, garden, highlands, hohenschwangau } from './art/bavaria.ts';
-import { housesAtWall, wall } from './art/wall.ts';
-import { finished, rioComplete, session } from './art/session.ts';
+
+import { terraceDetails, terraceFronts } from './art/terraces.ts';
+import { burgplatz, brunswickLion } from './art/braunschweig.ts';
+import { schlossgarten, karlsruhePalace } from './art/karlsruhe.ts';
+import { finished, lionComplete, rioComplete, session } from './art/session.ts';
 import type { Strokes } from './art/strokes.ts';
 import { vertex, paper, pigment, drawing, strokeVertex, stroke } from './shaders.ts';
 
@@ -75,7 +77,7 @@ function ribbons(gl: GL, marks: Strokes): { draw: (first?: number, end?: number)
 }
 
 interface Scene {
-  draw: (progress: number) => void;
+  draw: (progress: number, dark?: boolean) => void;
   dispose: () => void;
 }
 
@@ -90,13 +92,15 @@ export function painting(gl: GL): Scene {
   const bottom = ([w, h]: Size): Size => [w, Math.ceil(h * .3)];
   const fibre = program(gl, paper), color = program(gl, pigment), pen = program(gl, drawing);
   const grain = texture(gl, 0, screen), wash = texture(gl, 1, wet);
-  const landscapes = texture(gl, 2, wet, 6), foregrounds = texture(gl, 3, bottom(wet), 3);
-  const contours = texture(gl, 4, screen, 3), details = texture(gl, 5, bottom(screen), 3);
-  const deposits = texture(gl, 6, wet), clocks = texture(gl, 7, screen, 2);
-  const dry = texture(gl, 8, wet);
+  const landscapes = texture(gl, 2, wet, 8), foregrounds = texture(gl, 3, bottom(wet), 2);
+  const contours = texture(gl, 4, screen, 8), details = texture(gl, 5, bottom(screen), 2);
+  const deposits = texture(gl, 6, wet), dry = texture(gl, 7, wet);
   const brushwork = program(gl, stroke, strokeVertex);
-  const paths = session(frame);
-  const brush = ribbons(gl, paths.washes), study = ribbons(gl, paths.rio), corrections = ribbons(gl, paths.castle);
+  const chapters = session(frame).map(({ washes, study }) => ({
+    runs: washes.runs, end: washes.vertices.length / 10,
+    brush: ribbons(gl, washes), pen: ribbons(gl, study),
+  }));
+  let chapter = 0;
   const pencil = gl.getUniformLocation(brushwork, 'pencil');
   const pressure = gl.getUniformLocation(brushwork, 'pressure');
   const target = gl.createFramebuffer();
@@ -106,8 +110,8 @@ export function painting(gl: GL): Scene {
   for (const pass of passes) {
     gl.useProgram(pass);
     gl.uniform2f(gl.getUniformLocation(pass, 'sheet'), frame.width, height);
-    gl.uniform2f(gl.getUniformLocation(pass, 'mast'), .5 - 89 * frame.palaceScale / frame.width, (704 - 536 * frame.palaceScale) / height);
-    for (const [name, unit] of Object.entries({ grain: 0, wash: 1, views: pass === color ? 2 : 4, fronts: pass === color ? 3 : 5, body: 3, masses: 2, deposits: 6, clocks: 7 })) {
+
+    for (const [name, unit] of Object.entries({ grain: 0, wash: 1, views: pass === color ? 2 : 4, fronts: pass === color ? 3 : 5, body: 3, deposits: 6, colorLayers: 2 })) {
       gl.uniform1i(gl.getUniformLocation(pass, name), unit);
     }
   }
@@ -123,10 +127,14 @@ export function painting(gl: GL): Scene {
 
   // Only freeze a contiguous prefix: alternating the order of two translucent
   // dabs can change rounding. On reversal, leave a short runway for scrubbing.
-  const runs = paths.washes.runs;
-  const end = paths.washes.vertices.length / 10;
   let settled = 0, dryAt = -1;
   function paint(progress: number): void {
+    const next = progress <= .4 ? 0 : progress <= .69 ? 1 : 2;
+    if (next !== chapter) {
+      settled = 0;
+      chapter = next;
+    }
+    const { runs, end, brush } = chapters[chapter];
     begin(brushwork, wet, dry, progress);
     gl.uniform1i(pencil, 0);
     gl.enable(gl.BLEND);
@@ -159,12 +167,9 @@ export function painting(gl: GL): Scene {
     gl.uniform1i(pencil, 1);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.uniform1f(pressure, 1 - .91 * ease(.15, .35, progress) - .059 * ease(.41, .71, progress));
-    study.draw();
-    if (progress >= .55) {
-      gl.uniform1f(pressure, 1 - .935 * ease(.696, .864, progress));
-      corrections.draw();
-    }
+    const fade = [ease(.15, .35, progress) * .91, ease(.533, lionComplete, progress), ease(.818, finished, progress)];
+    gl.uniform1f(pressure, 1 - fade[chapter]);
+    chapters[chapter].pen.draw();
     gl.disable(gl.BLEND);
   }
 
@@ -177,42 +182,51 @@ export function painting(gl: GL): Scene {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   const ground = sheet(wet, frame, false), base = sheet(wet, frame, false);
   const ink = sheet(screen, frame, false), clock = sheet(screen, frame, false);
-  function cache(draw: (b: Brush, f: Frame) => void, brush: Brush, layer: number, city?: number): void {
+  rio(new Brush(ground, ink, seed, clock, base), frame);
+  upload(2, 0, ground);
+  upload(2, 1, base);
+  upload(4, 0, ink);
+  upload(4, 1, clock);
+  // Each city has its own background, transparent landmark and flat undercoat.
+  // Cache separate layers so late strokes cannot repaint the scenery behind them.
+  for (const [slot, scenery, subject] of [[2, burgplatz, brunswickLion], [5, schlossgarten, karlsruhePalace]] as const) {
     for (const ctx of [ground, base, ink, clock]) ctx.clearRect(-frame.edge, 0, frame.width, height);
-    draw(brush, frame);
-    upload(2, layer, ground);
-    if (city !== undefined) {
-      upload(2, 3 + city, base);
-      upload(4, city, ink);
-      upload(7, city, clock);
-    }
+    scenery(new Brush(ground, ink, seed + slot), frame);
+    upload(2, slot, ground);
+    upload(4, slot, ink);
+    for (const ctx of [ground, ink]) ctx.clearRect(-frame.edge, 0, frame.width, height);
+    subject(new Brush(ground, ink, seed + slot + 1, clock, base), frame);
+    upload(2, slot + 1, ground);
+    upload(2, slot + 2, base);
+    upload(4, slot + 1, ink);
+    upload(4, slot + 2, clock);
   }
-  cache(rio, new Brush(ground, ink, seed, clock, base), 0, 0);
-  cache(highlands, new Brush(ground, ink, seed + 1), 1);
-  // Share the original sequence of brush variations, but let the trees dry
-  // independently of the palace, even where their silhouettes overlap.
-  const bavaria = new Brush(ground, ink, seed + 2, clock, base);
-  cache(forest, bavaria, 5);
-  upload(4, 2, ink);
-  cache(hohenschwangau, bavaria, 2, 1);
   ground.canvas.width = base.canvas.width = ink.canvas.width = clock.canvas.width = 0;
   const plaster = sheet(bottom(wet), frame, true), nib = sheet(bottom(screen), frame, true);
   function paintStrip(layer: number, progress: number): void {
     for (const ctx of [plaster, nib]) ctx.clearRect(-frame.edge, 630, frame.width, 270);
     const brush = new Brush(plaster, nib, seed + 11 + layer);
-    [wall, housesAtWall, garden][layer](brush, frame, progress);
+    [terraceFronts, terraceDetails][layer](brush, frame, progress);
     upload(3, layer, plaster);
     upload(5, layer, nib);
   }
   paintStrip(1, 0);
-  paintStrip(2, 1);
-  let previous = -1;
+  let previous = -1, night = false;
   return {
-    draw(progress) {
-      const p = progress >= rioComplete && progress <= .4 ? rioComplete : Math.min(progress, finished);
-      if (p === previous) return;
-      if (previous < 0 || (p > .4 && previous < .72) || (previous > .4 && p < .72)) paintStrip(0, p);
+    draw(progress, dark = false) {
+      let p = Math.min(progress, finished);
+      if (p >= rioComplete && p <= .4) p = rioComplete;
+      if (p >= lionComplete && p <= .69) p = lionComplete;
+      if (p === previous && night === dark) return;
+      if (dark !== night) {
+        for (const pass of [pen, brushwork]) {
+          gl.useProgram(pass);
+          gl.uniform1i(gl.getUniformLocation(pass, 'dark'), Number(dark));
+        }
+        night = dark;
+      }
       paint(p);
+      if (previous < 0 || (p < .47 && (p > .4 || previous > .4))) paintStrip(0, p);
       begin(color, wet, wash, p);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       begin(pen, screen, null, p);
@@ -224,9 +238,12 @@ export function painting(gl: GL): Scene {
       previous = p;
     },
     dispose() {
-      for (const tex of [grain, wash, landscapes, foregrounds, contours, details, deposits, clocks, dry]) gl.deleteTexture(tex);
+      for (const tex of [grain, wash, landscapes, foregrounds, contours, details, deposits, dry]) gl.deleteTexture(tex);
       for (const pass of passes) gl.deleteProgram(pass);
-      for (const batch of [brush, study, corrections]) batch.dispose();
+      for (const batch of chapters) {
+        batch.brush.dispose();
+        batch.pen.dispose();
+      }
       gl.deleteFramebuffer(target);
     },
   };

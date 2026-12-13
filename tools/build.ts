@@ -3,7 +3,7 @@ import { discovery, languages, page, routes } from './pages.ts';
 import { build } from 'esbuild';
 import { launch } from './browser.ts';
 import type { painting } from '../src/painting.ts';
-import { rioComplete, finished } from '../src/art/session.ts';
+import { finished, lionComplete, rioComplete } from '../src/art/session.ts';
 
 declare const art: { painting: typeof painting };
 
@@ -17,7 +17,10 @@ if (proof) {
     build({ entryPoints: ['src/proof.ts'], outdir: output, bundle: true, minify: true }),
   ]);
 } else {
-  await build({ entryPoints: ['src/journey.ts', 'src/language.ts', 'src/site.css'], outdir: output, bundle: true, minify: true });
+  await build({ entryPoints: ['src/journey.ts', 'src/language.ts', 'src/theme.ts', 'src/site.css'], outdir: output, bundle: true, minify: true });
+  await copyFile('src/favicon.svg', `${output}/favicon.svg`);
+  await mkdir(`${output}/places`, { recursive: true });
+  for (const city of ['rio', 'braunschweig', 'karlsruhe']) await copyFile(`src/places/${city}.webp`, `${output}/places/${city}.webp`);
   await mkdir(`${output}/portraits`, { recursive: true });
   for (const file of ['then', 'then-small', 'now', 'now-small']) {
     await copyFile(`src/portraits/${file}.webp`, `${output}/portraits/${file}.webp`);
@@ -44,15 +47,15 @@ try {
       const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
       if (!gl) throw new Error('A WebGL 2 browser is required to export the watercolor stills.');
       const scene = art.painting(gl);
-      const images = stops.map(progress => {
+      const data = stops.map(progress => {
         scene.draw(progress);
         return canvas.toDataURL('image/webp', .94).split(',')[1];
       });
       scene.dispose();
-      return images;
-    }, { tall, stops: [rioComplete, finished] });
-    for (const [index, name] of ['rio', 'bavaria'].entries()) {
-      await writeFile(`${output}/${name}${tall ? '-tall' : ''}.webp`, Buffer.from(images[index], 'base64'));
+      return data;
+    }, { tall, stops: [rioComplete, lionComplete, finished] });
+    for (const [i, city] of ['rio', 'braunschweig', 'karlsruhe'].entries()) {
+      await writeFile(`${output}/${city}${tall ? '-tall' : ''}.webp`, Buffer.from(images[i], 'base64'));
     }
   }
 } finally {
