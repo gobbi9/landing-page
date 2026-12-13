@@ -1,5 +1,6 @@
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { discovery, languages, page, routes } from './pages.ts';
+import { revision } from './revision.ts';
 import { build } from 'esbuild';
 import { launch } from './browser.ts';
 import type { painting } from '../src/painting.ts';
@@ -25,11 +26,13 @@ if (proof) {
   for (const file of ['then', 'then-small', 'now', 'now-small']) {
     await copyFile(`src/portraits/${file}.webp`, `${output}/portraits/${file}.webp`);
   }
+  const version = revision();
+  await writeFile(`${output}/version.json`, JSON.stringify(version) + '\n');
   for (const lang of languages) {
     for (const route of routes) {
       const dir = output + (lang === 'de' ? '/de' : '') + route;
       await mkdir(dir, { recursive: true });
-      await writeFile(`${dir}index.html`, page(route, lang));
+      await writeFile(`${dir}index.html`, page(route, lang, version));
     }
   }
   for (const [file, contents] of Object.entries(discovery())) await writeFile(`${output}/${file}`, contents);

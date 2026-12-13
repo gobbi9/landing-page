@@ -4,7 +4,7 @@ Guilherme Gobbi’s bilingual portfolio, public CV and technology notes. Three o
 
 ## Rebuild and review
 
-Use Node.js 26 and npm. The build runs the renderer in Playwright's Chromium headless shell to export each watercolor in landscape and portrait. Only the initial install needs network access.
+Use Git, Node.js 26 and npm. Inspect `mise.toml` before trusting and installing its pinned tools. Git is required to stamp the exact revision in `/version.json` and all HTML pages. The build runs the renderer in Playwright's Chromium headless shell to export each watercolor in landscape and portrait. Only the initial install needs network access.
 
 ```nu
 mise exec -- npm ci
@@ -22,6 +22,10 @@ mise exec -- npm run preview
 - `tools/career.ts` contains only allowlisted professional, educational and language details. The CV is HTML, not a copy or download of the private CV.
 - `tools/inventory.ts` describes the shared tool list. Planned delivery services are labeled separately until verified.
 - `src/portraits/` contains only cropped WebP derivatives. The private CV and original photos are not needed to build.
+
+## Local deployment checks
+
+See [INFRASTRUCTURE.md](INFRASTRUCTURE.md) for the separate Terraform and Wrangler workflows, the local dry run, authorization boundaries and release verification. `mise exec -- npm run test:release` exercises the guardrails with test doubles only.
 
 ## Standalone art proof
 

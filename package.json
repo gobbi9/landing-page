@@ -9,6 +9,7 @@
     "build:proof": "npm run check && node tools/build.ts --proof",
     "proof": "npm run build:proof && open proof-frames/proof/index.html",
     "test:proof": "npm run build:proof && node tools/proof.ts",
+    "test:release": "node tools/release-test.ts",
     "test": "node tools/site-test.ts"
   },
   "devDependencies": {

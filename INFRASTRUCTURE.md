@@ -32,6 +32,31 @@ For explicitly approved adoption of matching resources, back up state, verify im
 | `cloudflare_workers_custom_domain.site["cv.gobbi.info"]` | `<account_id>/<domain_id>` for `cv` |
 | `cloudflare_ruleset.language` | `zones/<zone_id>/<ruleset_id>` |
 
+## Local checks and authorization boundary
+
+Inspect and trust the project `mise.toml` before running `mise install`. Use the checked-in Terraform provider lock file. Activate the Nushell overlay manually, from the repository root:
+
+```nu
+overlay use ./overlay.nu as landing
+tf init -backend=false -lockfile=readonly
+tf fmt -check
+tf validate
+mise exec -- npm run test:release
+deploy --dry-run
+```
+
+The dry run builds and tests all six HTML documents and the allowlisted public files, then runs the pinned Wrangler in local dry-run mode. The release tests use a disposable PATH of test doubles. None of these checks verifies live Cloudflare access or the actual 1Password prompt behavior.
+
+For authorized cloud operations only, supply `LANDING_OP_ACCOUNT` (the intended 1Password account), `LANDING_TOKEN_REF` and `LANDING_ACCOUNT_REF` (secret references, never values) outside Git. The wrappers clear inherited provider credentials, sign out before and after authorization, and stop on denial. Confirm that **two consecutive** authorized `tf plan` runs each require fresh user approval. If the desktop integration silently reuses a session, stop. Leave `LANDING_FRESH_AUTH_CONFIRMED` unset until this has been verified. Its value `yes` is an explicit operator attestation, not a technical test of biometrics.
+
+Each plan replaces `.release/site.tfplan`. Check the summary, state ownership, rule capacity, HTTPS and the printed SHA-256. Only after approval, `tf apply <reviewed-sha256>` uses that specific plan. An explicit `--release` after the hash starts a separate, freshly authorized publish only after a successful apply. For later content-only releases, `deploy --publish` requires a clean checkout and rechecks the static build before upload. Version receipts stay under `.release/` and must not be committed. A deployment with no receipt is **not** safe to retry blindly.
+
+The preflight fails closed on incomplete lists. A read does not establish write privileges, and it cannot prevent another administrator changing the target during a release. Run only from a protected, single-operator checkout with the default Terraform workspace. The wrapper does not permit destroy or import. Use a separately reviewed recovery process if reconciliation is needed.
+
+## Checking the deployed revision
+
+`/version.json` contains the full Git `commit`, the highest version-sorted exact `tag` at HEAD (or `null`), and `dirty`. The same values are available as `git-commit`, `git-tag` (empty when untagged), and `git-dirty` meta elements on every page. No branch names, commit messages, usernames or credentials are embedded. After an authorized publish, check **both** hosts against the release receipt and all localized page tags, not just the manifest, to detect stale HTML.
+
 ## Provision, verify and roll back
 
 1. Check the six assets locally without credentials. Review the infrastructure plan and obtain approval before applying. Terraform creates the empty Worker, then the rewrite, then the domains. [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) cause Cloudflare to create web DNS records and issue TLS certificates. Hosts may not serve content until publication.

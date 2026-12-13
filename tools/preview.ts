@@ -6,7 +6,7 @@ import { routes } from './pages.ts';
 
 const types: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
 };
 
 export function preview(): Server {
@@ -16,7 +16,7 @@ export function preview(): Server {
       let path = url.pathname;
       if (routes.some(route => route === path)) {
         path = `${url.searchParams.get('lang') === 'de' ? '/de' : ''}${path}index.html`;
-      } else if (!/^\/(?:(?:portraits|places)\/)?[a-z-]+\.(css|js|webp|svg|xml|txt)$/.test(path)) {
+      } else if (path !== '/version.json' && !/^\/(?:(?:portraits|places)\/)?[a-z-]+\.(css|js|webp|svg|xml|txt)$/.test(path)) {
         response.writeHead(404).end();
         return;
       }

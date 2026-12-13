@@ -1,4 +1,5 @@
 import { inventory } from './inventory.ts';
+import type { Revision } from './revision.ts';
 import { career, education, type Translate } from './career.ts';
 import { rioComplete } from '../src/art/session.ts';
 
@@ -190,7 +191,7 @@ function heading(c: Copy, route: Route): string {
   return route === '/' ? c.title : route === '/cv/' ? c.cv : c.stack;
 }
 
-export function page(route: Route, lang: Language): string {
+export function page(route: Route, lang: Language, version: Revision): string {
   const c = copy(lang), home = route === '/';
   const metadata = { '@context': 'https://schema.org', '@type': 'Person', name, jobTitle: c.job, email,
     url: origin + address('/', lang), sameAs: Object.values(profiles), description: c.intro };
@@ -201,6 +202,9 @@ export function page(route: Route, lang: Language): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta name="git-commit" content="${version.commit}">
+  <meta name="git-tag" content="${version.tag ?? ''}">
+  <meta name="git-dirty" content="${version.dirty}">
   <title>${name} · ${heading(c, route)}</title>
   <meta name="description" content="${name}. ${description}">
   <link rel="canonical" href="${origin}${address(route, lang)}">

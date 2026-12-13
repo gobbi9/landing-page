@@ -5,12 +5,15 @@ import type { Page } from 'playwright';
 import { launch } from './browser.ts';
 import { address, routes, languages, type Language } from './pages.ts';
 import { preview } from './preview.ts';
+import { revision } from './revision.ts';
+
+const version = revision();
 
 const views = ['rio', 'braunschweig', 'karlsruhe'].flatMap(city => [city, `${city}-tall`, `places/${city}`]);
 const photos = ['then', 'then-small', 'now', 'now-small'].map(name => `portraits/${name}`);
 const pages = ['index.html', 'de/index.html', 'cv/index.html', 'de/cv/index.html', 'stack/index.html', 'de/stack/index.html'];
 const expected = [...pages, ...[...views, ...photos].map(file => `${file}.webp`),
-  'site.css', 'theme.js', 'favicon.svg', 'journey.js', 'language.js', 'robots.txt', 'llms.txt', 'sitemap.xml'];
+  'site.css', 'version.json', 'theme.js', 'favicon.svg', 'journey.js', 'language.js', 'robots.txt', 'llms.txt', 'sitemap.xml'];
 
 async function audit(): Promise<void> {
   const files = await readdir('dist', { recursive: true, withFileTypes: true });
@@ -32,13 +35,14 @@ async function audit(): Promise<void> {
       continue;
     }
     const text = bytes.toString();
+    if (name === 'version.json') assert.deepEqual(JSON.parse(text), version);
     for (const match of text.matchAll(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi)) {
       assert(match[0] === 'g@gobbi.info', `Unapproved address in ${name}`);
     }
     assert(!/tel:|telephone|op:\/\/|\/Users\/|cv-\d{4}|\.pdf\b|portrait-young|profile-picture|https?:\/\/jobs\.|Gobbi [a-z]{2,3} [A-Z]\w+|Hohenschwangau|bavaria/i.test(text), `Private material in ${name}`);
     if (!name.endsWith('.js') && !name.endsWith('.css')) {
       // The Rio photographer's Flickr URL contains a ten-digit photo ID.
-      const content = text.replace('href="https://www.flickr.com/photos/41919410@N07/9125835499/"', '');
+      const content = text.replace('href="https://www.flickr.com/photos/41919410@N07/9125835499/"', '').replace(version.commit, '');
       assert(!/\+?\d(?:[\s()./-]*\d){9,}/.test(content), `Check long number in ${name}`);
     }
   }
@@ -58,6 +62,9 @@ async function layout(page: Page): Promise<void> {
 async function metadata(page: Page, lang: Language, route: typeof routes[number]): Promise<void> {
   await layout(page);
   assert.equal(await page.locator('html').getAttribute('lang'), lang);
+  for (const field of ['commit', 'tag', 'dirty'] as const) {
+    assert.equal(await page.locator(`meta[name="git-${field}"]`).getAttribute('content'), String(version[field] ?? ''));
+  }
   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://gobbi.info' + address(route, lang));
   for (const l of [...languages, 'x-default']) {
     const url = await page.locator(`link[hreflang="${l}"]`).getAttribute('href');
@@ -170,6 +177,8 @@ try {
   }
   const page = await browser.newPage({colorScheme: 'dark'});
   page.setDefaultTimeout(8000);
+  const manifest = await page.request.get(`${base}/version.json`);
+  assert.deepEqual(await manifest.json(), version);
   await page.goto(`${base}/?ref=cv&lang=en#contact`);
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   await page.locator('.now.revealed').waitFor();

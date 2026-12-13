@@ -1,0 +1,51 @@
+#!/usr/bin/env nu
+use ../../scripts/shared.nu [clean_environment repo_root resolve_tool protected private_directory]
+
+const plan_file = '.release/site.tfplan'
+
+def reviewed_hash []: nothing -> string {
+  if not ($plan_file | path exists) { error make --unspanned {msg: 'Create and review a plan first.'} }
+  open --raw $plan_file | hash sha256
+}
+
+def run_terraform [bin: string, command: string, args: list<string>] {
+  let result = (protected $command { |auth, _previous|
+    let envs = {CLOUDFLARE_API_TOKEN: $auth.CLOUDFLARE_API_TOKEN, TF_VAR_account_id: $auth.CLOUDFLARE_ACCOUNT_ID}
+    let tf = (with-env $envs { ^$bin ...$args | complete })
+    if $tf.exit_code == 0 {
+      let summary = ($tf.stdout | str replace --all $auth.CLOUDFLARE_API_TOKEN '[redacted]' | str replace --all $auth.CLOUDFLARE_ACCOUNT_ID '[account]')
+      {ok: true, summary: $summary}
+    } else {
+      {ok: false, msg: $'Terraform ($command) failed. Inspect local state before retrying. Publication skipped.'}
+    }
+  })
+  print $result.summary
+}
+
+def --wrapped main [...args: string] {
+  cd (repo_root)
+  clean_environment
+  let bin = (resolve_tool terraform)
+  let action = ($args | get -o 0 | default 'version')
+  if $action in ['version' 'fmt' 'validate' 'init' 'providers' 'help' '-version' '--version' '-help' '--help'] {
+    ^$bin ...$args
+    return
+  }
+  if ($args == ['plan']) {
+    private_directory
+    if ($plan_file | path exists) { rm $plan_file }
+    run_terraform $bin plan ['plan' '-input=false' '-no-color' $'-out=($plan_file)']
+    print $'Review this plan before approval. SHA-256: (reviewed_hash)'
+    return
+  }
+  let publish = ($args | get -o 2) == '--release'
+  if ($action != 'apply') or (($args | length) != (if $publish { 3 } else { 2 })) {
+    error make --unspanned {msg: 'Expected plan or apply <reviewed-sha256> [--release]. Other state-changing commands are disabled.'}
+  }
+  if ($args.1 != (reviewed_hash)) or ($env.LANDING_FRESH_AUTH_CONFIRMED? != 'yes') {
+    error make --unspanned {msg: 'Review the saved plan hash and verify fresh 1Password authentication first.'}
+  }
+  run_terraform $bin apply ['apply' '-input=false' '-no-color' $plan_file]
+  rm $plan_file
+  if $publish { ^nu scripts/deploy.nu --publish }
+}
