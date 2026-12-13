@@ -1,0 +1,7 @@
+[tools]
+node = "26.15.0"
+terraform = "1.9.8"
+"npm:wrangler" = "4.173.1"
+
+[env]
+_.path = ["./.local/bin"]

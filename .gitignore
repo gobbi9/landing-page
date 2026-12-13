@@ -5,5 +5,23 @@
 /dist/
 /proof-frames/
 
+# Local notes and private material do not belong in the public source.
 /.private/
+/PLAN.md
+/HANDOFF.md
+/prompt.md
+/video.md
 *.bundle
+/.env*
+/.dev.vars*
+/.release/
+/.wrangler/
+/.terraform/
+*.tfstate*
+*.tfvars*
+*.tfplan
+crash*.log
+override.tf
+*_override.tf
+*.auto.tfvars.json
+.DS_Store

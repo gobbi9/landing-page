@@ -1,0 +1,40 @@
+# Landing page infrastructure
+
+Terraform manages the `gobbi-landing-page` [Worker metadata](https://developers.cloudflare.com/workers/platform/infrastructure-as-code/#terraform), two exact Custom Domains and one URL rewrite. It looks up the existing active, unpaused `gobbi.info` zone in the selected account. It does not manage the zone, individual DNS records, mail, Worker code, assets, versions or deployments.
+
+Wrangler publishes **only `dist/`** to that existing Worker, without a script entry point. Keep `workers_dev` and `preview_urls` false and omit `route`/`routes` (including empty lists). No release should create a Worker or reconcile Terraform's bindings.
+
+## Routing
+
+On both `gobbi.info` and `cv.gobbi.info`, only the first [raw `lang` value](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.uri.args/) counts. `?x=1&lang=de&lang=en` selects German; missing, empty, `DE`, `en` or `?lang=en&lang=de` selects English. The rule rewrites the path internally, preserving the browser URL and query. Assets and all other paths, including `/de/…`, are untouched.
+
+| Public path | English asset | German asset |
+| --- | --- | --- |
+| `/` | `index.html` | `de/index.html` |
+| `/cv/` | `cv/index.html` | `de/cv/index.html` |
+| `/stack/` | `stack/index.html` | `de/stack/index.html` |
+
+## Before any live operation
+
+- Use this root's local state, never the email project's state. Keep `.terraform.lock.hcl` under version control; exclude `.terraform/`, state, backups and saved plans from Git and `dist/`.
+- Supply `TF_VAR_account_id` and provider-only `CLOUDFLARE_API_TOKEN` through the approved wrapper with fresh 1Password authorization. Do not pass them to the build, write them to files or log them. **Terraform records the account ID in state and saved plans.** `sensitive` redacts normal CLI output, not storage. Protect these files with restricted access and disk encryption. If the ID must never persist, stop before provisioning: Terraform 1.9.8 and these provider resources cannot meet that requirement.
+- Use a dedicated account/zone token for this site, not another service’s token. Verify Workers Admin, zone Workers Routes Write, Zone Transform Rules Write, Zone Read and DNS Read. Cloudflare's [Terraform guide](https://developers.cloudflare.com/terraform/additional-configurations/transform-rules/) also lists Account Rulesets Read. Stop on a permission gap and seek approval before widening access. No DNS Write or certificate-management grant is intended.
+- Require read-only preflight before planning and again before applying. Verify account, zone, available rule capacity, Worker identity, both domain bindings, overlapping Worker routes and conflicting A/AAAA/CNAME records. Stop on unknown ownership, unexpected changes or failed reads. Never replace web records to resolve conflicts.
+
+**The zone `http_request_transform` entry point is a single ruleset, not an append API.** It must be absent or owned by this state with only `gobbi_landing_page_lang_de`. Compare live IDs with state, not just names or rule references. `prevent_destroy` does not stop in-place rule removal. If another owner or unrelated rules exist, stop and coordinate with that owner; do not import over them or apply this one-rule configuration.
+
+For explicitly approved adoption of matching resources, back up state, verify immutable IDs and review imports before making changes. Provider v5 import identities:
+
+| Terraform address | Import ID format |
+| --- | --- |
+| `cloudflare_worker.site` | `<account_id>/<worker_id>` (not the name) |
+| `cloudflare_workers_custom_domain.site["gobbi.info"]` | `<account_id>/<domain_id>` |
+| `cloudflare_workers_custom_domain.site["cv.gobbi.info"]` | `<account_id>/<domain_id>` for `cv` |
+| `cloudflare_ruleset.language` | `zones/<zone_id>/<ruleset_id>` |
+
+## Provision, verify and roll back
+
+1. Check the six assets locally without credentials. Review the infrastructure plan and obtain approval before applying. Terraform creates the empty Worker, then the rewrite, then the domains. [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) cause Cloudflare to create web DNS records and issue TLS certificates. Hosts may not serve content until publication.
+2. Only after a successful apply, explicitly authorize the first release. Verify the Worker ID and name via metadata; `deployed_on` may be null before the first upload. If Cloudflare rejects an undeployed Worker or a domain attachment, stop and reconcile partial state. Seek separate approval for a staged bootstrap; do not upload a placeholder script, publish after a failed apply or let Wrangler create infrastructure.
+3. Check certificate readiness and HTTP-to-HTTPS redirects on both hosts, preserving path and query. Certificate issuance alone does not enforce HTTPS. If redirects are missing, request separate approval and Single Redirect Edit for a rule limited to these two hosts; do not change zone-wide HTTPS settings. Alternate English and German requests on all three paths without JavaScript, including duplicate `lang` values, and check for cache mix-ups.
+4. Record the previous and new version IDs. Content-only releases need no Terraform run. For a bad release, use an approved [Wrangler rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) to the last known-good version and repeat the checks. For infrastructure issues, restore the prior configuration and review a fresh plan with the same ownership checks. Do not destroy the Worker or restore an old state file as a rollback.
