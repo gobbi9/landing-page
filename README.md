@@ -23,6 +23,14 @@ mise exec -- npm run preview
 - `tools/inventory.ts` describes the shared tool list. Planned delivery services are labeled separately until verified.
 - `src/portraits/` contains only cropped WebP derivatives. The private CV and original photos are not needed to build.
 
+## Public source and reuse
+
+Keep local planning documents and history backups in `.private/`. This directory is ignored by Git and excluded from the website build. Share only the reviewed Git history, not a copy of the working directory or its `.git` folder.
+
+To enable the localized source link, set the build-time environment variable `PUBLIC_SOURCE_URL` to the canonical HTTPS GitHub repository URL **only after** verifying it is publicly readable without authentication. Leave it unset for private previews. Never include a token, query string or fragment. The profile link is independent of the repository link.
+
+No blanket license is granted for the original code, illustrations, text or portraits. The reference photographs have separate licenses below. A public repository is not permission to reuse the author’s identity or portraits.
+
 ## Local deployment checks
 
 See [INFRASTRUCTURE.md](INFRASTRUCTURE.md) for the separate Terraform and Wrangler workflows, the local dry run, authorization boundaries and release verification. `mise exec -- npm run test:release` exercises the guardrails with test doubles only.

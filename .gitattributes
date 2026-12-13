@@ -1,0 +1,8 @@
+# Internal project records must never be part of a source archive.
+/.private export-ignore
+/*.bundle export-ignore
+/prompt.md export-ignore
+/video.md export-ignore
+/HANDOFF.md export-ignore
+/PLAN.md export-ignore
+/tools/export-source.ts export-ignore

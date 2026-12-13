@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { mkdir, readFile, readdir } from 'node:fs/promises';
 import type { Page } from 'playwright';
 import { launch } from './browser.ts';
-import { address, routes, languages, type Language } from './pages.ts';
+import { address, routes, languages, page as renderPage, type Language } from './pages.ts';
 import { preview } from './preview.ts';
 import { revision } from './revision.ts';
 
@@ -50,7 +50,15 @@ async function audit(): Promise<void> {
     const text = await readFile(`dist/${file}`, 'utf8');
     for (const route of routes) for (const lang of languages) assert(text.includes('https://gobbi.info' + address(route, lang)));
   }
-  console.log('Release allowlist, contact privacy, WebP metadata and discovery files OK');
+  const fixture = 'https://github.com/example/site';
+  for (const route of routes) for (const lang of languages) {
+    const html = renderPage(route, lang, version, fixture);
+    assert(html.includes(`class="source" href="${fixture}"`));
+    assert(!/API[ -](cost|Kosten)|\bUSD\b/i.test(html), `Billing details on ${lang} ${route}`);
+    assert(!renderPage(route, lang, version).includes('class="source"'));
+  }
+  assert.throws(() => renderPage('/', 'en', version, 'https://example.com/not-github'));
+  console.log('Release allowlist, contact privacy, WebP metadata, discovery and conditional source links OK');
 }
 
 async function layout(page: Page): Promise<void> {
@@ -83,6 +91,10 @@ async function metadata(page: Page, lang: Language, route: typeof routes[number]
   assert.equal(person.jobTitle, lang === 'en' ? 'Software developer' : 'Softwareentwickler');
   assert.equal(await page.locator('.languages [aria-current]').getAttribute('hreflang'), lang);
   if (route === '/') {
+    const headline = lang === 'en' ? 'Full-stack & cloud engineering' : 'Fullstack & Cloud-Betrieb';
+    assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ' '), headline);
+    assert((await page.title()).includes(headline));
+    assert.match(await page.locator('.opening').innerText(), /React[ -]frontends/i);
     assert.equal(await page.locator('img[src^="/places/"]').count(), 0, 'Reference photos must not be used on the portfolio');
     assert.equal(await page.locator('a[href^="mailto:"]').getAttribute('href'), 'mailto:g@gobbi.info');
     assert.equal(await page.locator('.email').innerText(), 'g@gobbi.info');
@@ -192,7 +204,7 @@ try {
   await metadata(page, 'de', '/stack/');
   assert.equal(await page.locator('.comparison img[src^="/places/"]').count(), 3);
   await page.screenshot({path: 'proof-frames/stack-de.png'});
-  await page.locator('footer a').click();
+  await page.locator('footer a').first().click();
   await page.waitForURL(`${base}/?ref=cv&lang=de`);
   await page.goBack();
   await metadata(page, 'de', '/stack/');
@@ -211,9 +223,9 @@ try {
       await checkStills(fallback);
       await fallback.locator('.actions .primary').click();
       await metadata(fallback, lang, '/cv/');
-      await fallback.locator('footer a').click();
+      await fallback.locator('footer a').first().click();
       await metadata(fallback, lang, '/stack/');
-      await fallback.locator('footer a').click();
+      await fallback.locator('footer a').first().click();
       await metadata(fallback, lang, '/');
     }
     if (mode === 'no-js') {

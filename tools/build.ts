@@ -32,7 +32,7 @@ if (proof) {
     for (const route of routes) {
       const dir = output + (lang === 'de' ? '/de' : '') + route;
       await mkdir(dir, { recursive: true });
-      await writeFile(`${dir}index.html`, page(route, lang, version));
+      await writeFile(`${dir}index.html`, page(route, lang, version, process.env.PUBLIC_SOURCE_URL));
     }
   }
   for (const [file, contents] of Object.entries(discovery())) await writeFile(`${output}/${file}`, contents);

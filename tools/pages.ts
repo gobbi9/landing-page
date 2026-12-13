@@ -13,6 +13,7 @@ const email = 'g@gobbi.info';
 const profiles = { GitHub: 'https://github.com/gobbi9', LinkedIn: 'https://www.linkedin.com/in/gobbi9' };
 const model = 'GPT-6.3 Astra';
 
+
 export function address(route: Route, lang: Language): string {
   return route + (lang === 'de' ? '?lang=de' : '');
 }
@@ -20,13 +21,14 @@ export function address(route: Route, lang: Language): string {
 function copy(lang: Language) {
   const t: Translate = (english, german) => lang === 'de' ? german : english;
   const job = t('Software developer', 'Softwareentwickler');
-  const title = t('Backend & cloud engineering', 'Backend & Cloud-Betrieb');
+  const title = t('Full-stack & cloud engineering', 'Fullstack & Cloud-Betrieb');
   const stack = t('How this site was built', 'So entstand diese Website');
   const cv = t('CV', 'Lebenslauf');
+
   const intro = t('I started programming at 13. Since 2014, I’ve built software for government, logistics and healthcare.',
     'Mit 13 begann ich zu programmieren. Seit 2014 entwickle ich Software für Verwaltung, Logistik und Gesundheit.');
-  const today = t('At DUX Healthcare I build and run Kotlin services for digital therapies on AWS.',
-    'Bei DUX Healthcare entwickle und betreibe ich Kotlin-Dienste für digitale Therapien auf AWS.');
+  const today = t('At DUX Healthcare I build React frontends and Kotlin services for digital therapies and run them on AWS.',
+    'Bei DUX Healthcare entwickle ich React-Frontends und Kotlin-Dienste für digitale Therapien und betreibe sie auf AWS.');
   const projects = [
     {
       company: 'JITpay', id: 'work', progress: .64, city: 'Braunschweig', dates: '2021–2023',
@@ -124,7 +126,7 @@ function portfolio(c: Copy, lang: Language): string {
     <div class="story">
       <section class="opening" data-paint="${rioComplete}">
         <p class="chapter">${t('Brazil & Germany', 'Brasilien & Deutschland')} <span>2014–${t('present','heute')}</span></p>
-        <h1>Backend <span>&amp;</span><br> ${t('cloud engineering','Cloud-Betrieb')}</h1>
+        <h1>${c.title.replace(' & ', ' <span>&amp;</span><br> ')}</h1>
         <p>${intro}</p><p>${today}</p>
         <div class="actions"><a class="primary" href="${cv}">${full} <span aria-hidden="true">→</span></a><a href="#work">${t('Projects', 'Projekte')} ↓</a><a href="#contact">${t('Contact', 'Kontakt')}</a></div>
       </section>
@@ -191,7 +193,10 @@ function heading(c: Copy, route: Route): string {
   return route === '/' ? c.title : route === '/cv/' ? c.cv : c.stack;
 }
 
-export function page(route: Route, lang: Language, version: Revision): string {
+export function page(route: Route, lang: Language, version: Revision, repository = ''): string {
+  if (repository && !/^https:\/\/github\.com\/[a-zA-Z0-9-]+\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(repository)) {
+    throw new Error('Expected an HTTPS GitHub repository URL without credentials, query strings or fragments');
+  }
   const c = copy(lang), home = route === '/';
   const metadata = { '@context': 'https://schema.org', '@type': 'Person', name, jobTitle: c.job, email,
     url: origin + address('/', lang), sameAs: Object.values(profiles), description: c.intro };
@@ -220,6 +225,7 @@ export function page(route: Route, lang: Language, version: Revision): string {
   ${home ? portfolio(c, lang) : route === '/cv/' ? resume(c,lang) : technology(c, lang)}
   <footer class="wrap"><a href="${address(route === '/stack/' ? '/' : '/stack/', lang)}">${route === '/stack/' ? c.t('Back to the portfolio', 'Zurück zum Portfolio') : c.stack}</a>
     ${home ? `<a href="${address('/stack/', lang)}#photos">${c.t('Photo credits', 'Bildnachweise')}</a>` : ''}
+    ${repository ? `<a class="source" href="${repository}">${c.t('Source on GitHub', 'Quellcode auf GitHub')} ↗</a>` : ''}
     <span>${model}</span></footer>
 </body>
 </html>`;
