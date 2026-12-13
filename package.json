@@ -1,0 +1,16 @@
+{
+  "name": "rio-to-germany",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check && node tools/build.ts",
+    "test": "node tools/proof.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Rio to Germany · Watercolor study</title>
+  <link rel="stylesheet" href="proof.css">
+  <script src="proof.js" defer></script>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <h1>From Rio <em>to</em> Germany</h1>
+        <span id="place" aria-hidden="true">Rio de Janeiro</span>
+      </header>
+      <div class="drawing">
+        <canvas hidden role="img" aria-label="A watercolor journey from the hillside homes beneath Corcovado in Rio de Janeiro to the towers of Schloss Hohenschwangau in Bavaria."></canvas>
+        <div class="stills">
+          <figure>
+            <picture>
+              <source media="(orientation: portrait)" srcset="rio-tall.webp">
+              <img src="rio.webp" alt="Warm light on the roofs of Rio, below the wooded slopes of Corcovado and the outstretched arms of Christ the Redeemer.">
+            </picture>
+            <figcaption>Rio de Janeiro</figcaption>
+          </figure>
+          <figure>
+            <picture>
+              <source media="(orientation: portrait)" srcset="bavaria-tall.webp">
+              <img src="bavaria.webp" alt="Schloss Hohenschwangau rising above its garden wall, with ochre towers and blue-striped awnings.">
+            </picture>
+            <figcaption>Hohenschwangau, Bavaria</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer>
+        <span id="hint">Scroll to travel</span>
+        <input type="range" min="0" max="100" value="0" aria-label="Journey progress" aria-describedby="position">
+        <output id="position">0%</output>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

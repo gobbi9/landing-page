@@ -1,0 +1,61 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #322d29;
+  background: #fbf6eb;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+header, footer {
+  width: min(91%, 1720px);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header { min-height: clamp(64px, 9svh, 104px); }
+h1 { font-size: clamp(26px, 2.6vw, 42px); font-weight: 400; letter-spacing: -.045em; margin: 0; }
+em { color: #a64427; }
+#place, figcaption { font-size: clamp(16px, 1.48vw, 24px); font-style: italic; }
+#place::before { content: ''; display: inline-block; width: .48em; height: .48em; margin: 0 .65em .11em 0; background: #ba4c29; border-radius: 50%; }
+figure { margin: 0 auto 3rem; width: min(99%, 1700px); text-align: center; }
+img { display: block; width: 100%; }
+#place, footer, [hidden], .live .stills { display: none; }
+.live #place { display: block; }
+.live main { height: 430svh; }
+.live article {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.live .drawing { display: grid; place-items: center; min-width: 0; min-height: 0; container-type: size; }
+canvas { display: block; width: min(100cqw, 250cqh); height: min(100cqh, 160cqw); }
+.live footer { display: flex; gap: 1.4rem; min-height: clamp(58px, 8svh, 96px); }
+footer { font: 12px/1.2 ui-monospace, monospace; letter-spacing: .085em; text-transform: uppercase; }
+#hint::before { content: '↓'; font: 23px Georgia, serif; margin-right: .55em; color: #aa4329; vertical-align: -.05em; }
+.return #hint::before { content: '↑'; }
+input {
+  --travel: 0%;
+  --rule: linear-gradient(to right, #a7452a var(--travel), #bcb3a3 var(--travel));
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  background: var(--rule) center / 100% 1px no-repeat;
+  cursor: pointer;
+}
+input::-webkit-slider-thumb { appearance: none; background: #a7452a; width: 12px; height: 12px; border-radius: 50%; }
+input::-moz-range-thumb { background: #a7452a; width: 12px; height: 12px; border: none; border-radius: 50%; }
+output { width: 4.6ch; text-align: right; }
+@media (max-width: 620px) {
+  header { flex-direction: column; justify-content: center; gap: 7px; min-height: 98px; }
+  h1 { font-size: 29px; }
+  .live footer { gap: 12px; font-size: 10px; }
+}
+@media (max-height: 500px) {
+  header { flex-direction: row; justify-content: space-between; min-height: 48px; }
+  h1 { font-size: 22px; }
+  .live footer { min-height: 45px; }
+}

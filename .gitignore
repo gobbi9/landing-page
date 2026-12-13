@@ -1,0 +1,9 @@
+# Original personal photo; publish only metadata-stripped web copies.
+/portrait-young.*
+
+/node_modules/
+/dist/
+/proof-frames/
+
+/.private/
+*.bundle
