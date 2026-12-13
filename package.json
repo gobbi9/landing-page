@@ -5,6 +5,7 @@
   "scripts": {
     "check": "tsc --noEmit",
     "build": "npm run check && node tools/build.ts",
+    "proof": "npm run build && open dist/index.html",
     "test": "node tools/proof.ts"
   },
   "devDependencies": {

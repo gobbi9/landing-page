@@ -9,7 +9,7 @@ const url = pathToFileURL(resolve('dist/index.html')).href;
 const browser = await launch();
 const errors: string[] = [];
 const sizes = [[390, 844], [768, 1024], [1440, 900]];
-const stops = [0, 25, 50, 75, 100];
+const stops = [0, 6, 14, 18, 25, 37, 44, 50, 59, 65, 75, 84, 100];
 await mkdir('proof-frames', { recursive: true });
 
 async function move(page: Page, percent: number): Promise<void> {
@@ -71,15 +71,26 @@ async function review(width: number, height: number): Promise<void> {
     await move(page, p);
     images.set(p, await page.screenshot({ path: `proof-frames/${width}-${p}.png` }));
   }
-  for (const p of [75, 50, 25, 0]) {
+  for (const p of stops.slice(0, -1).reverse()) {
     await move(page, p);
     assert((await page.screenshot()).equals(images.get(p)!), `Reversal changed ${width} at ${p}%`);
   }
+  const play = page.getByRole('button');
+  await play.click();
+  await page.waitForFunction(() => document.querySelector('input')!.valueAsNumber >= 2);
+  await play.click();
+  await page.locator('body:not(.playing)').waitFor();
+  const paused = await page.evaluate(() => scrollY);
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  assert.equal(await page.evaluate(() => scrollY), paused);
   await move(page, 50);
   await page.reload();
   await page.waitForFunction(() => document.querySelector('output')?.value === '50%');
   assert((await page.screenshot()).equals(images.get(50)!), `Reload changed ${width} midpoint`);
+  await play.click();
+  await page.locator('body.playing').waitFor();
   await scrollBothWays(page, mobile);
+  assert.equal(await page.locator('body.playing').count(), 0, 'Manual scroll did not interrupt playback');
   await page.locator('input').press('End');
   await page.waitForFunction(() => document.querySelector('output')?.value === '100%');
   await page.locator('input').press('Home');
@@ -93,7 +104,7 @@ async function review(width: number, height: number): Promise<void> {
     }
     return ticks.slice(2).map((t, i) => t - ticks[i + 1]).sort((a, b) => a - b);
   });
-  console.log(width, 'px: reversible, reload and keyboard OK; median frame interval (ms)', times[10].toFixed(1));
+  console.log(width, 'px: reversible, play/pause, manual scroll, reload and keyboard OK; median frame interval (ms)', times[10].toFixed(1));
   await canvas.evaluate(node => (node as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
   await stills(page);
   await page.close();

@@ -91,7 +91,7 @@ function tower(b: Brush, x: number, y: number, w: number, front = false): void {
   const h = 715 - y;
   b.place(x, y, 1, () => {
     const outline: Path = [[-6, h], [-5, h - 171], [2, h - 182], [3, 58], [-3, 50], [-4, 29], [w + 4, 31], [w + 3, 50], [w - 2, 59], [w - 1, h - 183], [w + 5, h - 174], [w + 7, h]];
-    b.tint(outline, gold);
+    b.plane(outline, gold);
     b.clip(outline, () => {
       for (let i = 0; i < 5; i++) {
         b.box(w * (.51 + i * .087), 29, w, h, '#8c492e', .19);
@@ -121,8 +121,8 @@ function tower(b: Brush, x: number, y: number, w: number, front = false): void {
 }
 
 function residence(b: Brush): void {
-  b.tint([[-389, 330], [-97, 241], [374, 313], [377, 725], [-389, 715]], honey);
-  b.tint([[-389, 330], [-105, 246], [-112, 715], [-388, 715]], cream, .67, 4);
+  b.plane([[-389, 330], [-97, 241], [374, 313], [377, 725], [-389, 715]], honey);
+  b.plane([[-389, 330], [-105, 246], [-112, 715], [-388, 715]], cream, .67, 4);
   b.tint([[-74, 246], [-4, 261], [53, 430], [78, 700], [-68, 701]], paint.umber, .59, 6);
   masonry(b, -373, 345, 744, 340, 299);
   b.tint([[-131, 268], [-59, 218], [-1, 236], [2, 288], [97, 280], [206, 316]], '#504452');

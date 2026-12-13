@@ -6,28 +6,45 @@ const range = document.querySelector('input')!;
 const position = document.querySelector('output')!;
 const place = document.querySelector<HTMLElement>('#place')!;
 const hint = document.querySelector<HTMLElement>('#hint')!;
+const play = document.querySelector('button')!;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const distance = (): number => document.documentElement.scrollHeight - innerHeight;
 let scene: ReturnType<typeof painting> | undefined;
 let frame = 0;
+let playingSince: number | undefined;
+const duration = 38_000;
+
+function pause(): void {
+  if (playingSince === undefined) return;
+  playingSince = undefined;
+  schedule();
+}
 
 function fallback(): void {
+  pause();
   cancelAnimationFrame(frame);
   frame = 0;
   scene?.dispose();
   scene = undefined;
-  document.body.classList.remove('live');
+  document.body.classList.remove('live', 'start', 'return', 'playing');
   canvas.hidden = true;
 }
 
-function update(): void {
+function update(now: number): void {
   frame = 0;
   if (document.hidden || canvas.hidden) return;
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
   const scale = Math.min(devicePixelRatio, Math.sqrt(2_800_000 / (w * h)));
   const width = Math.round(w * scale), height = Math.round(h * scale);
-  const p = clamp(scrollY / Math.max(distance(), 1));
+  const length = Math.max(distance(), 1);
+  if (playingSince !== undefined) {
+    const playback = clamp((now - playingSince) / duration);
+    scrollTo(0, length * playback);
+    if (playback === 1) playingSince = undefined;
+    else schedule();
+  }
+  const p = clamp(scrollY / length);
   try {
     if (!scene || canvas.width !== width || canvas.height !== height) {
       scene?.dispose();
@@ -43,11 +60,16 @@ function update(): void {
     return fallback();
   }
   const percent = Math.round(p * 100);
-  range.valueAsNumber = percent;
-  range.style.setProperty('--travel', `${percent}%`);
-  position.value = `${percent}%`;
-  place.textContent = p < .42 ? 'Rio de Janeiro' : p < .61 ? 'Atlantic crossing' : 'Hohenschwangau, Bavaria';
-  hint.textContent = p === 1 ? 'Return to Rio' : 'Scroll to travel';
+  range.valueAsNumber = p * 100;
+  range.style.setProperty('--travel', `${p * 100}%`);
+  if (position.value !== `${percent}%`) position.value = `${percent}%`;
+  place.textContent = p < .4 ? 'Rio de Janeiro' : p < .65 ? 'Atlantic crossing' : 'Hohenschwangau, Bavaria';
+  const playing = playingSince !== undefined;
+  const start = p === 0 && !playing;
+  play.textContent = playing ? 'Pause' : start ? 'Play painting' : p === 1 ? 'Replay' : 'Play';
+  hint.textContent = p === 1 ? 'Return to Rio' : 'Scroll to paint';
+  document.body.classList.toggle('start', start);
+  document.body.classList.toggle('playing', playing);
   document.body.classList.toggle('return', p === 1);
 }
 
@@ -62,7 +84,21 @@ function start(): void {
   schedule();
 }
 
-range.addEventListener('input', () => scrollTo(0, distance() * range.valueAsNumber / 100));
+play.addEventListener('click', () => {
+  if (playingSince !== undefined) return pause();
+  const p = clamp(scrollY / Math.max(distance(), 1));
+  playingSince = performance.now() - (p === 1 ? 0 : p * duration);
+  schedule();
+});
+range.addEventListener('input', () => {
+  pause();
+  scrollTo(0, distance() * range.valueAsNumber / 100);
+});
+addEventListener('wheel', pause, { passive: true });
+addEventListener('pointerdown', event => { if (event.target !== play) pause(); });
+addEventListener('keydown', event => {
+  if (event.target !== play || !['Enter', ' '].includes(event.key)) pause();
+});
 canvas.addEventListener('webglcontextlost', event => {
   event.preventDefault();
   fallback();
@@ -72,5 +108,8 @@ reduced.addEventListener('change', start);
 new ResizeObserver(schedule).observe(canvas);
 addEventListener('scroll', schedule, { passive: true });
 addEventListener('resize', schedule);
-document.addEventListener('visibilitychange', schedule);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+  else schedule();
+});
 start();

@@ -1,13 +1,14 @@
 import { Brush, type Frame, type Path, paint } from './brush.ts';
 import { bough, jungle, sky, tree, woodedRidge } from './air.ts';
 
-function redeemer(b: Brush): void {
-  const silhouette: Path = [
+export const silhouette: Path = [
     [-11, 1], [-10, -10], [-6, -11], [-5, -30], [-7, -43], [-19, -48], [-24, -54],
     [-27, -55], [-28, -58], [-22, -57], [-17, -57], [-4, -60], [-3, -63], [-4, -67],
     [-3, -71], [1, -72], [4, -70], [4, -65], [3, -62], [5, -60], [21, -56], [28, -58],
     [27, -55], [24, -53], [21, -47], [9, -45], [6, -41], [5, -25], [7, -11], [11, -10], [11, 1],
-  ];
+];
+
+function redeemer(b: Brush): void {
   b.tint(silhouette, '#464452');
   b.line(silhouette, 1.8, '#343645');
   b.tint([[1, -60], [4, -42], [6, -12], [2, -12], [-2, -46]], '#bba191', .83);
@@ -17,12 +18,19 @@ function redeemer(b: Brush): void {
   b.stroke(-2, -49, -2, -11, 1.3);
 }
 
+export const ridge: Path = [
+  [-1680, 346], [-420, 210], [-263, 172], [-208, 166], [-180, 141], [-159, 68], [-134, 53],
+  [-121, 17], [-107, 4], [-70, -1], [2, 0], [25, 6], [72, 41], [108, 45], [137, 61],
+  [178, 89], [243, 105], [281, 131], [309, 127], [382, 164], [464, 179], [532, 211],
+  [586, 219], [679, 264], [810, 286], [905, 343], [1670, 357],
+];
+
 function corcovado(b: Brush, f: Frame): void {
   const e = f.edge, x = -Math.min(282, e * .34);
   woodedRidge(b, [[-e - 12, 365], [-e * .33, 425], [e * .34, 405], [e * .68, 326], [e * .84, 313], [e + 10, 247]], '#b29a98', '#ffd597', 8);
   woodedRidge(b, [[-e - 12, 351], [-e * .73, 325], [0, 535], [e * .55, 461], [e * .85, 376], [e + 10, 360]], '#737787', '#c6a28a', 11);
   b.place(x, 187, 1, () => {
-    const ridge: Path = [[-1680, 346], [-420, 210], [-263, 172], [-208, 166], [-180, 141], [-159, 68], [-134, 53], [-121, 17], [-107, 4], [-70, -1], [2, 0], [25, 6], [72, 41], [108, 45], [137, 61], [178, 89], [243, 105], [281, 131], [309, 127], [382, 164], [464, 179], [532, 211], [586, 219], [679, 264], [810, 286], [905, 343], [1670, 357]];
+
     woodedRidge(b, ridge, '#4d5667', '#94946b', 7);
     const granite: Path = [[-175, 181], [-146, 84], [-107, 59], [-81, 27], [-41, 32], [-3, 21], [58, 55], [97, 89], [106, 129], [163, 119], [207, 158], [273, 193], [304, 264], [202, 252], [133, 209], [56, 228], [-31, 159], [-78, 187]];
     b.tint(granite, '#967878', .73, 12);
@@ -120,8 +128,8 @@ type Home = [x: number, y: number, width: number, color: string, roof?: 'tank' |
 
 function house(b: Brush, w: number, color: string, roof: Home[4]): void {
   const side = b.r(16, 43), rise = b.r(4, 17);
-  b.tint([[-side, rise], [0, 0], [3, 184], [-side, 188]], b.pick(['#56404a', '#334058', '#785258', '#354858']));
-  b.tint([[0, 0], [w, 0], [w, 186], [0, 188]], color, 1, 1.8);
+  b.plane([[-side, rise], [0, 0], [3, 184], [-side, 188]], b.pick(['#56404a', '#334058', '#785258', '#354858']));
+  b.plane([[0, 0], [w, 0], [w, 186], [0, 188]], color, 1, 1.8);
   for (let i = 0; i < 11; i++) b.dab(b.r(8, w - 8), b.r(4, 137), b.r(3, 22), b.r(3, 21), b.pick([paint.paper, brick, paint.slate]), b.r(.04, .25));
   b.tint([[0, 0], [w, 1], [w, 8], [w * .28, 12], [0, 55]], paint.slate, .42, 2);
   b.hatch(1, 4, w - 5, b.r(5, 13), w / 4);
@@ -172,17 +180,17 @@ function cables(b: Brush, x: number, y: number, span: number): void {
   }
 }
 
-const summitRow: Home[] = [
+export const summitRow: Home[] = [
   [-427, 556, 86, rose], [-354, 505, 105, chalk, 'tank'], [-256, 477, 94, blue, 'aerial'],
   [-148, 493, 99, brick], [-51, 463, 105, lime, 'tank'], [68, 498, 74, ochre, 'porch'],
   [156, 526, 113, chalk, 'clothes'], [268, 550, 93, brick, 'tank'], [374, 568, 83, lime],
 ];
-const terraceRow: Home[] = [
+export const terraceRow: Home[] = [
   [-431, 642, 98, blue], [-317, 595, 92, ochre, 'porch'], [-210, 547, 116, chalk, 'clothes'],
   [-92, 581, 80, rose], [5, 535, 101, brick, 'porch'], [125, 592, 122, blue, 'tank'],
   [254, 615, 93, lime, 'aerial'], [361, 643, 117, rose, 'clothes'],
 ];
-const nearRow: Home[] = [
+export const nearRow: Home[] = [
   [-411, 685, 139, rose, 'aerial'], [-257, 634, 134, lime, 'tank'], [-99, 653, 155, blue, 'porch'],
   [73, 625, 112, chalk, 'clothes'], [199, 669, 145, ochre, 'porch'], [358, 689, 134, brick],
 ];

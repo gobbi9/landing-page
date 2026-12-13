@@ -41,7 +41,7 @@ export function framing(width: number): Frame {
   };
 }
 
-function fill(ctx: Sheet, path: Path, color: string, alpha: number): void {
+function fill(ctx: Sheet, path: Path, color: string | CanvasGradient, alpha: number): void {
   ctx.globalAlpha = alpha;
   ctx.fillStyle = color;
   ctx.beginPath();
@@ -69,35 +69,50 @@ export class Brush {
   wash: Sheet;
   ink: Sheet;
   roll: () => number;
-  constructor(wash: Sheet, ink: Sheet, seed: number) {
+  private sheets: Sheet[];
+  private clock?: Sheet;
+  private undercoat?: Sheet;
+  private timing = random(seed + 23);
+
+  constructor(wash: Sheet, ink: Sheet, seed: number, clock?: Sheet, undercoat?: Sheet) {
     this.wash = wash;
     this.ink = ink;
     this.roll = random(seed);
+    this.clock = clock;
+    this.undercoat = undercoat;
+    this.sheets = [wash, ink];
+    if (clock) this.sheets.push(clock);
+    if (undercoat) this.sheets.push(undercoat);
   }
 
   r(lo: number, hi: number): number { return mix(lo, hi, this.roll()); }
   pick<T>(items: T[]): T { return items[Math.floor(this.roll() * items.length)]; }
 
   place(x: number, y: number, scale: number, draw: () => void, slope = 0): void {
-    for (const ctx of [this.wash, this.ink]) {
+    for (const ctx of this.sheets) {
       ctx.save();
       ctx.transform(scale, slope * scale, 0, scale, x, y);
     }
     draw();
-    this.wash.restore();
-    this.ink.restore();
+    for (const ctx of this.sheets) ctx.restore();
   }
 
   clip(path: Path, draw: () => void): void {
-    for (const ctx of [this.wash, this.ink]) {
+    for (const ctx of this.sheets) {
       ctx.save();
       ctx.beginPath();
       for (const [x, y] of path) ctx.lineTo(x, y);
       ctx.clip();
     }
     draw();
-    this.wash.restore();
-    this.ink.restore();
+    for (const ctx of this.sheets) ctx.restore();
+  }
+
+  // Keep the large planes separately so they can be laid in before any
+  // shutters, brickwork, balcony railings or cast shadows touch the paper.
+  plane(path: Path, color: string, opacity = 1, bleed = 0): void {
+    if (this.undercoat) fill(this.undercoat, path, color, opacity);
+    this.tint(path, color, opacity, bleed);
   }
 
   tint(path: Path, color: string, opacity = 1, bleed = 0): void {
@@ -146,7 +161,22 @@ export class Brush {
       front.push([x + dx, y + dy]);
       back.push([x - dx, y - dy]);
     }
-    fill(this.ink, front.concat(back.reverse()), color, alpha);
+    const ribbon = front.concat(back.reverse());
+    fill(this.ink, ribbon, color, alpha);
+    if (this.clock) {
+      // Encode the order along each finishing mark. The separate random stream
+      // keeps the shape of the ink independent of the timing of the pen lifts.
+      const [x, y] = path[0], [u, v] = path.at(-1)!;
+      const wait = Math.floor(this.timing() * 168);
+      const duration = Math.min(86, Math.hypot(u - x, v - y) * .7);
+      const start = `rgb(${wait},0,0)`;
+      if (duration > 6) {
+        const clock = this.clock.createLinearGradient(x, y, u, v);
+        clock.addColorStop(0, start);
+        clock.addColorStop(1, `rgb(${wait + duration},0,0)`);
+        fill(this.clock, ribbon, clock, 1);
+      } else fill(this.clock, ribbon, start, 1);
+    }
   }
 
   stroke(x: number, y: number, u: number, v: number, width = 1, ink = paint.ink, alpha = .9): void {

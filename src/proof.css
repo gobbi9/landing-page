@@ -21,7 +21,7 @@ figure { margin: 0 auto 3rem; width: min(99%, 1700px); text-align: center; }
 img { display: block; width: 100%; }
 #place, footer, [hidden], .live .stills { display: none; }
 .live #place { display: block; }
-.live main { height: 430svh; }
+.live main { height: 650svh; }
 .live article {
   position: sticky;
   top: 0;
@@ -35,6 +35,33 @@ canvas { display: block; width: min(100cqw, 250cqh); height: min(100cqh, 160cqw)
 footer { font: 12px/1.2 ui-monospace, monospace; letter-spacing: .085em; text-transform: uppercase; }
 #hint::before { content: '↓'; font: 23px Georgia, serif; margin-right: .55em; color: #aa4329; vertical-align: -.05em; }
 .return #hint::before { content: '↑'; }
+button {
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  color: #97341e;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+button::before { content: '▶'; margin-right: .65em; }
+.playing button::before { content: 'Ⅱ'; }
+button:hover { text-decoration: underline; text-underline-offset: 5px; }
+.start button {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-block: 1px solid currentColor;
+  padding: 0 1em;
+  font: italic 23px/2.5 Georgia, serif;
+  letter-spacing: -.02em;
+  text-transform: none;
+  white-space: nowrap;
+}
+.start button::before { font: 15px Georgia, serif; }
 input {
   --travel: 0%;
   --rule: linear-gradient(to right, #a7452a var(--travel), #bcb3a3 var(--travel));
@@ -52,7 +79,8 @@ output { width: 4.6ch; text-align: right; }
 @media (max-width: 620px) {
   header { flex-direction: column; justify-content: center; gap: 7px; min-height: 98px; }
   h1 { font-size: 29px; }
-  .live footer { gap: 12px; font-size: 10px; }
+  .live footer { gap: 12px; font-size: 11px; }
+  body:not(.start) #hint { display: none; }
 }
 @media (max-height: 500px) {
   header { flex-direction: row; justify-content: space-between; min-height: 48px; }

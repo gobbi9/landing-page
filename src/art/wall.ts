@@ -9,7 +9,7 @@ interface Span {
   plaster: string;
 }
 
-function spans(f: Frame): Span[] {
+export function spans(f: Frame): Span[] {
   const rhythm = [728, 690, 714, 672, 701, 734, 695];
   const fronts = ['#e9c292', '#c45d39', '#e7e4cf', '#f2ad4c', '#e5c9b5', '#89b6af', '#d9834a'];
   const width = 129 * f.wallScale;
@@ -68,13 +68,13 @@ export function wall(b: Brush, f: Frame, progress: number): void {
     b.roll = random(seed + 141 * (i + 1));
     const { x, width } = span;
     const across = clamp((x + width * .5 + f.edge) / f.width);
-    const lag = .16 * across;
-    const t = ease(.2 + lag, .5 + lag, progress);
-    const light = ease(.2, .24, progress) * (1 - ease(.04, .115, Math.abs(progress - .21 - .26 * across)));
+    const lag = .108 * across;
+    const t = ease(.478 + lag, .592 + lag, progress);
+    const light = ease(.4, .45, progress) * (1 - ease(.035, .105, Math.abs(progress - .443 - lag)));
     const top = contour(span, row[i + 1] ?? span, t, f.wallScale);
     const shape: Path = [...top, [x + width + 1, 914], [x - 1, 914]];
     b.tint(shape, span.plaster);
-    b.tint(shape, '#ffd283', ease(.34 + lag, .53 + lag, progress));
+    b.tint(shape, '#ffd283', .91 * ease(.495 + lag, .605 + lag, progress));
     b.clip(shape, () => {
       for (let j = 0; j < 21; j++) b.dab(x + b.r(0, width), b.r(666, 858), 35, 21, b.pick([paint.paper, paint.umber, paint.tile]), b.r(.05, .17));
       b.tint([...top, [x + width, span.roof + 32], [x, span.roof + 91]], paint.sun, .62 * light);
