@@ -5,8 +5,11 @@
   "scripts": {
     "check": "tsc --noEmit",
     "build": "npm run check && node tools/build.ts",
-    "proof": "npm run build && open dist/index.html",
-    "test": "node tools/proof.ts"
+    "preview": "npm run build && node tools/preview.ts",
+    "build:proof": "npm run check && node tools/build.ts --proof",
+    "proof": "npm run build:proof && open proof-frames/proof/index.html",
+    "test:proof": "npm run build:proof && node tools/proof.ts",
+    "test": "node tools/site-test.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

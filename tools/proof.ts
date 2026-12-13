@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import type { Page } from 'playwright';
 import { launch } from './browser.ts';
 
-const url = pathToFileURL(resolve('dist/index.html')).href;
+const url = pathToFileURL(resolve('proof-frames/proof/index.html')).href;
 const browser = await launch();
 const errors: string[] = [];
 const sizes = [[390, 844], [768, 1024], [1440, 900]];

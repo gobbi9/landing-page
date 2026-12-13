@@ -1,4 +1,5 @@
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+import { discovery, languages, page, routes } from './pages.ts';
 import { build } from 'esbuild';
 import { launch } from './browser.ts';
 import type { painting } from '../src/painting.ts';
@@ -6,12 +7,30 @@ import { rioComplete, finished } from '../src/art/session.ts';
 
 declare const art: { painting: typeof painting };
 
-await mkdir('dist', { recursive: true });
-await Promise.all([
-  copyFile('src/index.html', 'dist/index.html'),
-  copyFile('src/proof.css', 'dist/proof.css'),
-  build({ entryPoints: ['src/proof.ts'], outfile: 'dist/proof.js', bundle: true, minify: true }),
-]);
+const proof = process.argv.includes('--proof');
+const output = proof ? 'proof-frames/proof' : 'dist';
+await mkdir(output, { recursive: true });
+if (proof) {
+  await Promise.all([
+    copyFile('src/index.html', `${output}/index.html`),
+    copyFile('src/proof.css', `${output}/proof.css`),
+    build({ entryPoints: ['src/proof.ts'], outdir: output, bundle: true, minify: true }),
+  ]);
+} else {
+  await build({ entryPoints: ['src/journey.ts', 'src/language.ts', 'src/site.css'], outdir: output, bundle: true, minify: true });
+  await mkdir(`${output}/portraits`, { recursive: true });
+  for (const file of ['then', 'then-small', 'now', 'now-small']) {
+    await copyFile(`src/portraits/${file}.webp`, `${output}/portraits/${file}.webp`);
+  }
+  for (const lang of languages) {
+    for (const route of routes) {
+      const dir = output + (lang === 'de' ? '/de' : '') + route;
+      await mkdir(dir, { recursive: true });
+      await writeFile(`${dir}index.html`, page(route, lang));
+    }
+  }
+  for (const [file, contents] of Object.entries(discovery())) await writeFile(`${output}/${file}`, contents);
+}
 const source = await build({ entryPoints: ['src/painting.ts'], bundle: true, write: false, globalName: 'art' });
 const browser = await launch();
 try {
@@ -33,7 +52,7 @@ try {
       return images;
     }, { tall, stops: [rioComplete, finished] });
     for (const [index, name] of ['rio', 'bavaria'].entries()) {
-      await writeFile(`dist/${name}${tall ? '-tall' : ''}.webp`, Buffer.from(images[index], 'base64'));
+      await writeFile(`${output}/${name}${tall ? '-tall' : ''}.webp`, Buffer.from(images[index], 'base64'));
     }
   }
 } finally {

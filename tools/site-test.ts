@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdir, readFile, readdir } from 'node:fs/promises';
+import type { Page } from 'playwright';
+import { launch } from './browser.ts';
+import { address, routes, languages, type Language } from './pages.ts';
+import { preview } from './preview.ts';
+
+const views = ['rio', 'rio-tall', 'bavaria', 'bavaria-tall'];
+const photos = ['then', 'then-small', 'now', 'now-small'].map(name => `portraits/${name}`);
+const pages = ['index.html', 'de/index.html', 'stack/index.html', 'de/stack/index.html'];
+const expected = [...pages, ...[...views, ...photos].map(file => `${file}.webp`),
+  'site.css', 'journey.js', 'language.js', 'robots.txt', 'llms.txt', 'sitemap.xml'];
+
+async function audit(): Promise<void> {
+  const files = await readdir('dist', { recursive: true, withFileTypes: true });
+  const names = files.filter(file => !file.isDirectory()).map(file => `${file.parentPath}/${file.name}`.slice(5));
+  assert.deepEqual(names.sort(), expected.sort(), 'Unexpected public files');
+  for (const file of files) assert(!file.isSymbolicLink());
+  for (const name of names) {
+    const bytes = await readFile(`dist/${name}`);
+    if (name.endsWith('.webp')) {
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+      for (let i = 12; i < bytes.length;) {
+        const chunk = bytes.toString('ascii', i, i + 4);
+        // Chromium includes its display color profile on canvas exports only.
+        const colorProfile = chunk === 'ICCP' && !name.startsWith('portraits/');
+        assert(colorProfile || ['VP8 ', 'VP8L', 'VP8X', 'ALPH'].includes(chunk), `Unexpected image metadata in ${name}`);
+        const size = bytes.readUInt32LE(i + 4);
+        i += 8 + size + size % 2;
+      }
+      continue;
+    }
+    const text = bytes.toString();
+    for (const match of text.matchAll(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi)) {
+      assert(match[0] === 'g@gobbi.info', `Unapproved address in ${name}`);
+    }
+    assert(!/tel:|telephone|op:\/\/|\/Users\/|cv-\d{4}|\.pdf\b|portrait-young|profile-picture|https?:\/\/jobs\./i.test(text), `Private material in ${name}`);
+    if (!name.endsWith('.js') && !name.endsWith('.css')) {
+      assert(!/\+?\d(?:[\s()./-]*\d){9,}/.test(text), `Check long number in ${name}`);
+    }
+  }
+  for (const file of ['llms.txt', 'sitemap.xml']) {
+    const text = await readFile(`dist/${file}`, 'utf8');
+    for (const route of routes) for (const lang of languages) assert(text.includes('https://gobbi.info' + address(route, lang)));
+  }
+  console.log('Release allowlist, contact privacy, WebP metadata and discovery files OK');
+}
+
+async function layout(page: Page): Promise<void> {
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Overflow: ${page.url()}`);
+  assert.equal(await page.locator('h1').count(), 1);
+  assert.equal(await page.locator('img:not([alt]), img[alt=""]').count(), 0);
+}
+
+async function metadata(page: Page, lang: Language, route: '/' | '/stack/'): Promise<void> {
+  await layout(page);
+  assert.equal(await page.locator('html').getAttribute('lang'), lang);
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://gobbi.info' + address(route, lang));
+  for (const l of [...languages, 'x-default']) {
+    const url = await page.locator(`link[hreflang="${l}"]`).getAttribute('href');
+    assert.equal(url, 'https://gobbi.info' + address(route, l === 'de' ? l : 'en'));
+  }
+  const person = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
+  assert.equal(person.email, 'g@gobbi.info');
+  assert.equal(person.jobTitle, lang === 'en' ? 'Software developer' : 'Softwareentwickler');
+  assert.equal(await page.locator('.languages [aria-current]').getAttribute('hreflang'), lang);
+  if (route === '/') {
+    assert.equal(await page.locator('a[href^="mailto:"]').getAttribute('href'), 'mailto:g@gobbi.info');
+    assert.equal(await page.locator('.email').innerText(), 'g@gobbi.info');
+  } else {
+    assert.equal(await page.locator('canvas, script[src="/journey.js"]').count(), 0);
+  }
+}
+
+async function checkStills(page: Page): Promise<void> {
+  await page.locator('.still').first().waitFor({state: 'visible'});
+  assert(await page.locator('canvas').isHidden());
+  const pictures = page.locator('.still img, .portraits img');
+  assert.equal(await pictures.count(), 4);
+  for (const photo of await pictures.all()) {
+    assert(await photo.isVisible());
+    await photo.scrollIntoViewIfNeeded();
+    await photo.evaluate(node => (node as HTMLImageElement).decode());
+  }
+  assert.equal(await page.locator('.portraits figcaption:visible').count(), 2);
+}
+
+async function renderAt(page: Page, id: string): Promise<void> {
+  await page.evaluate(id => document.querySelector(id)!.scrollIntoView(), id);
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
+async function review(page: Page, base: string, width: number, lang: Language): Promise<void> {
+  await page.goto(`${base}/?lang=${lang}`);
+  await page.locator('body.painting').waitFor();
+  await metadata(page, lang, '/');
+  const prefix = `proof-frames/site-${width}-${lang}`;
+  const box = await page.locator('.actions').boundingBox();
+  assert(box && box.y + box.height <= page.viewportSize()!.height, `Intro links offscreen at ${width} ${lang}`);
+  await page.screenshot({path: `${prefix}.png`});
+  const replay = page.locator('.art-controls button');
+  await replay.press('Enter');
+  await page.waitForFunction(() => {
+    const value = document.querySelector<HTMLElement>('.landscape')!.style.getPropertyValue('--progress');
+    return parseFloat(value) > .2 && parseFloat(value) < 12;
+  });
+  await replay.press('Escape');
+  await page.locator('button:not(.playing)').waitFor();
+  await page.locator('.actions a').first().press('Enter');
+  await page.waitForURL(url => url.hash === '#work');
+  await page.locator('.now.revealed').waitFor();
+  await page.screenshot({path: `${prefix}-work.png`});
+  await renderAt(page, '#contact');
+  assert.equal(await page.locator('.now').getAttribute('aria-hidden'), 'false');
+  assert.equal(await page.locator('.now figcaption').innerText(), lang === 'de' ? 'Heute' : 'Now');
+  assert((await page.locator('.location').innerText()).includes('Hohenschwangau'));
+  assert(await page.locator('canvas').evaluate(node => {
+    const box = node.getBoundingClientRect();
+    return box.top >= 0 && box.bottom <= innerHeight;
+  }), 'Canvas left the viewport');
+  await page.screenshot({path: `${prefix}-contact.png`});
+  await renderAt(page, '#journey');
+  assert.equal(await page.locator('.then').getAttribute('aria-hidden'), 'false');
+  assert.equal(await page.locator('.location').innerText(), 'Rio de Janeiro');
+  await layout(page);
+}
+
+await audit();
+await mkdir('proof-frames', {recursive: true});
+const server = preview().listen(0, '127.0.0.1');
+await once(server, 'listening');
+const socket = server.address();
+assert(socket && typeof socket !== 'string');
+const base = `http://127.0.0.1:${socket.port}`;
+const browser = await launch();
+const errors: string[] = [];
+try {
+  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [320, 568], [844, 390]]) {
+    const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 900 });
+    page.setDefaultTimeout(8000);
+    page.on('pageerror', e => errors.push(e.message));
+    for (const lang of languages) await review(page, base, width, lang);
+    console.log(width, 'px: EN/DE layout, contact, keyboard and portrait reversal OK');
+    await page.close();
+  }
+  const page = await browser.newPage();
+  page.setDefaultTimeout(8000);
+  await page.goto(`${base}/?ref=cv&lang=en#contact`);
+  await page.locator('.now.revealed').waitFor();
+  await page.locator('a[hreflang=de]').press('Enter');
+  await page.waitForURL(`${base}/?ref=cv&lang=de#contact`);
+  await page.locator('.now.revealed').waitFor();
+  await page.reload();
+  await page.locator('.now.revealed').waitFor();
+  await page.locator('#contact .note a').click();
+  await page.waitForURL(`${base}/stack/?ref=cv&lang=de`);
+  await metadata(page, 'de', '/stack/');
+  await page.screenshot({path: 'proof-frames/stack-de.png'});
+  await page.locator('footer a').click();
+  await page.waitForURL(`${base}/?ref=cv&lang=de`);
+  await page.goBack();
+  await metadata(page, 'de', '/stack/');
+  await page.goBack();
+  await page.locator('.now.revealed').waitFor();
+  await page.locator('canvas').evaluate(node => (node as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
+  await checkStills(page);
+  await page.close();
+  for (const mode of ['no-js', 'no-gl', 'reduced']) {
+    const fallback = await browser.newPage({viewport: {width: 390, height: 844}, javaScriptEnabled: mode !== 'no-js', reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference'});
+    fallback.setDefaultTimeout(8000);
+    if (mode === 'no-gl') await fallback.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+    for (const lang of languages) {
+      await fallback.goto(base + address('/', lang));
+      await metadata(fallback, lang, '/');
+      await checkStills(fallback);
+      await fallback.locator('footer a').click();
+      await metadata(fallback, lang, '/stack/');
+      await fallback.locator('footer a').click();
+      await metadata(fallback, lang, '/');
+    }
+    if (mode === 'no-js') {
+      for (const path of routes) for (const [query, expected] of [
+        ['lang=de&lang=en','de'], ['lang=DE','en'], ['lang=&lang=de','en'], ['lang=de','de'], ['lang=fr','en'], ['lang=en&lang=de','en'],
+      ] as const) {
+        await fallback.goto(`${base}${path}?${query}`);
+        await metadata(fallback, expected, path);
+      }
+    }
+    await fallback.close();
+  }
+  assert.deepEqual(errors, []);
+  console.log('Language queries, links, history, metadata and all fallback modes OK');
+} finally {
+  await browser.close();
+  server.close();
+}
