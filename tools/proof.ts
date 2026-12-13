@@ -9,7 +9,7 @@ const url = pathToFileURL(resolve('dist/index.html')).href;
 const browser = await launch();
 const errors: string[] = [];
 const sizes = [[390, 844], [768, 1024], [1440, 900]];
-const stops = [0, 6, 14, 18, 25, 37, 44, 50, 59, 65, 75, 84, 100];
+const stops = [0, 6, 14, 16, 18, 25, 37, 44, 50, 56, 59, 65, 75, 84, 100];
 await mkdir('proof-frames', { recursive: true });
 
 async function move(page: Page, percent: number): Promise<void> {

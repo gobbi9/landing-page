@@ -16,7 +16,7 @@ mise exec -- npm test
 open dist/index.html
 ```
 
-`npm test` runs against the last build. It captures 13 stops at 390 × 844, 768 × 1024 and 1440 × 900 CSS pixels in `proof-frames/`. Compare the sketch (14%), plaster (25%), finished Rio (37%), test glazes (44–59%), new towers (65–75%) and final painting (100%). It checks pixel equality on reversal and midpoint reload, exercises play/pause, touch, wheel and keyboard input, and checks the stills after context loss and with missing capabilities. Frame intervals are local headless measurements, not physical device benchmarks.
+`npm test` runs against the last build. It captures 15 stops at 390 × 844, 768 × 1024 and 1440 × 900 CSS pixels in `proof-frames/`. Compare the sketch (14%), first warm marks (16%), plaster (25%), finished Rio (37%), test glazes (44%), Bavarian hills and trees before the castle (56%), new towers (65–75%) and final painting (100%). It checks pixel equality on reversal and midpoint reload, exercises play/pause, touch, wheel and keyboard input, and checks the stills after context loss and with missing capabilities. Frame intervals are local headless measurements, not physical device benchmarks.
 
 ## Drawing
 

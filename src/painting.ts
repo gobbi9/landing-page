@@ -1,6 +1,6 @@
 import { Brush, ease, framing, height, seed, type Frame, type Sheet } from './art/brush.ts';
 import { rio } from './art/rio.ts';
-import { garden, highlands, hohenschwangau } from './art/bavaria.ts';
+import { forest, garden, highlands, hohenschwangau } from './art/bavaria.ts';
 import { housesAtWall, wall } from './art/wall.ts';
 import { finished, rioComplete, session } from './art/session.ts';
 import type { Strokes } from './art/strokes.ts';
@@ -90,8 +90,8 @@ export function painting(gl: GL): Scene {
   const bottom = ([w, h]: Size): Size => [w, Math.ceil(h * .3)];
   const fibre = program(gl, paper), color = program(gl, pigment), pen = program(gl, drawing);
   const grain = texture(gl, 0, screen), wash = texture(gl, 1, wet);
-  const landscapes = texture(gl, 2, wet, 5), foregrounds = texture(gl, 3, bottom(wet), 3);
-  const contours = texture(gl, 4, screen, 2), details = texture(gl, 5, bottom(screen), 3);
+  const landscapes = texture(gl, 2, wet, 6), foregrounds = texture(gl, 3, bottom(wet), 3);
+  const contours = texture(gl, 4, screen, 3), details = texture(gl, 5, bottom(screen), 3);
   const deposits = texture(gl, 6, wet), clocks = texture(gl, 7, screen, 2);
   const dry = texture(gl, 8, wet);
   const brushwork = program(gl, stroke, strokeVertex);
@@ -161,7 +161,7 @@ export function painting(gl: GL): Scene {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform1f(pressure, 1 - .91 * ease(.15, .35, progress) - .059 * ease(.41, .71, progress));
     study.draw();
-    if (progress >= .483) {
+    if (progress >= .55) {
       gl.uniform1f(pressure, 1 - .935 * ease(.696, .864, progress));
       corrections.draw();
     }
@@ -177,17 +177,24 @@ export function painting(gl: GL): Scene {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   const ground = sheet(wet, frame, false), base = sheet(wet, frame, false);
   const ink = sheet(screen, frame, false), clock = sheet(screen, frame, false);
-  [rio, highlands, hohenschwangau].forEach((draw, layer) => {
+  function cache(draw: (b: Brush, f: Frame) => void, brush: Brush, layer: number, city?: number): void {
     for (const ctx of [ground, base, ink, clock]) ctx.clearRect(-frame.edge, 0, frame.width, height);
-    draw(new Brush(ground, ink, seed + layer, clock, base), frame);
+    draw(brush, frame);
     upload(2, layer, ground);
-    if (draw !== highlands) {
-      const city = draw === rio ? 0 : 1;
+    if (city !== undefined) {
       upload(2, 3 + city, base);
       upload(4, city, ink);
       upload(7, city, clock);
     }
-  });
+  }
+  cache(rio, new Brush(ground, ink, seed, clock, base), 0, 0);
+  cache(highlands, new Brush(ground, ink, seed + 1), 1);
+  // Share the original sequence of brush variations, but let the trees dry
+  // independently of the palace, even where their silhouettes overlap.
+  const bavaria = new Brush(ground, ink, seed + 2, clock, base);
+  cache(forest, bavaria, 5);
+  upload(4, 2, ink);
+  cache(hohenschwangau, bavaria, 2, 1);
   ground.canvas.width = base.canvas.width = ink.canvas.width = clock.canvas.width = 0;
   const plaster = sheet(bottom(wet), frame, true), nib = sheet(bottom(screen), frame, true);
   function paintStrip(layer: number, progress: number): void {

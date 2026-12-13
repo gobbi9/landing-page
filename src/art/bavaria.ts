@@ -173,14 +173,27 @@ function residence(b: Brush): void {
   b.stroke(378, 252, 378, 197, 1.2);
 }
 
-export function hohenschwangau(b: Brush, f: Frame): void {
+export function forest(b: Brush, f: Frame): void {
   const s = f.palaceScale;
   for (const sign of [-1, 1]) {
+    // The treetops are translucent. The deeper bank behind the garden wall
+    // needs solid pigment to cover the last slivers of the hillside buildings.
+    const inner = sign * 389 * s;
+    b.tint([[inner, 603], [sign * f.edge, 563], [sign * f.edge, 750], [inner, 750]], canopy[0]);
     for (let u = 439 * s + 84; u < f.edge + 130; u += 122) {
       tree(b, sign * u, 781, b.r(305, 441));
     }
     tree(b, sign * (f.edge + 58), 760, sign > 0 ? 468 : 374);
   }
+  for (const sign of [-1, 1]) {
+    for (let u = 439 * s; u < f.edge + 65; u += 43) {
+      bough(b, sign * u, b.r(650, 703), b.r(55, 87) * s);
+    }
+  }
+}
+
+export function hohenschwangau(b: Brush, f: Frame): void {
+  const s = f.palaceScale;
   b.place(0, 704 * (1 - s), s, () => {
     b.tint([[-491, 586], [-330, 551], [-331, 731], [-491, 730]], honey);
     b.place(-493, 557, 1, () => crown(b, 165, 5, false), -.26);
@@ -190,11 +203,6 @@ export function hohenschwangau(b: Brush, f: Frame): void {
       bough(b, u, b.r(649, 688) + 24 * Math.sin(u * .016), b.r(43, 74));
     }
   });
-  for (const sign of [-1, 1]) {
-    for (let u = 439 * s; u < f.edge + 65; u += 43) {
-      bough(b, sign * u, b.r(650, 703), b.r(55, 87) * s);
-    }
-  }
 }
 
 export function garden(b: Brush, f: Frame): void {

@@ -109,7 +109,7 @@ vec4 coats(vec2 p, vec4 fibre) {
   return load;
 }
 float rework(vec2 p, vec4 f) {
-  float time = .476 + .105*p.x + .29*(p.y-.74) + (f.g-.5)*.048 + (f.b-.5)*.029;
+  float time = .47 + .105*p.x + (f.g-.5)*.058 + (f.b-.5)*.035;
   float glaze = .68 + .29*smoothstep(.695,.842,journey);
   return glaze * smoothstep(time,time+.026,journey);
 }
@@ -126,8 +126,8 @@ void main() {
   // Plaster dries before the small brush returns. The timing follows bays,
   // with the smaller irregularities inherited from the same fixed paper.
   float dab = .014*(f.g-.5) + .007*(f.b-.5);
-  float houses = .268 + .032*p.x + dab;
-  float bays = .668 + .061*p.x + .022*(1.-p.y) + dab;
+  float houses = .267 + .061*abs(p.x-.42) + dab;
+  float bays = .692 + .062*abs(p.x-.55) + .013*sin(22.*p.y) + dab;
   if (journey < .34) {
     vec4 ground = texture(views,vec3(p,3));
     rio = over(ground*(1.-smoothstep(houses,houses+.026,journey)),rio);
@@ -140,6 +140,7 @@ void main() {
   // Dilute cobalt first, richer blue on the return. A thin ochre trial goes
   // across the old roofs before the deeper, more opaque architectural strokes.
   color.rgb = mix(color.rgb, vec3(.22,.54,.72), k.g*(1.-k.g)*1.65);
+  if (k.a > 0.) color = over(texture(views,vec3(p,5))*k.a,color);
   color.rgb = mix(color.rgb, vec3(.99,.63,.19), k.b*(1.-k.b)*2.22*palace.a);
   color = over(palace*k.b,color);
   if (p.y >= .7) {
@@ -172,10 +173,14 @@ void main() {
   vec4 k = coats(p,f);
   float homes = smoothstep(.48,.55,p.y);
   float birds = smoothstep(.57,.67,p.x) * (1.-smoothstep(.245,.29,p.y));
-  float old = nib(p,0.,mix(.205,.288+.027*p.x,homes),.044);
+  float old = nib(p,0.,mix(.205,.285+.051*abs(p.x-.42),homes),.044);
   vec4 lines = texture(views,vec3(p,0)) * old * (1.-k.g*(1.-birds*.83));
+  if (k.a > 0.) {
+    lines *= 1.-texture(masses,vec3(p,5)).a*k.a;
+    lines = over(texture(views,vec3(p,2))*k.a,lines);
+  }
   lines *= 1.-texture(masses,vec3(p,2)).a * k.b;
-  float newInk = nib(p,1.,.713 + .067*p.x + .032*(1.-p.y),.062);
+  float newInk = nib(p,1.,.741 + .081*abs(p.x-.55) + .012*sin(22.*p.y),.062);
   lines = over(texture(views,vec3(p,1))*k.b*newInk,lines);
   if (p.y >= .7) {
     vec2 a = lower(p);
