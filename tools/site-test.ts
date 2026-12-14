@@ -55,7 +55,8 @@ async function audit(): Promise<void> {
     const html = renderPage(route, lang, version, fixture);
     assert(html.includes(`class="source" href="${fixture}"`));
     assert(!/API[ -](cost|Kosten)|\bUSD\b/i.test(html), `Billing details on ${lang} ${route}`);
-    assert(!renderPage(route, lang, version).includes('class="source"'));
+    assert(renderPage(route, lang, version).includes('class="source" href="https://github.com/gobbi9/landing-page"'));
+    assert(!renderPage(route, lang, version, '').includes('class="source"'));
   }
   assert.throws(() => renderPage('/', 'en', version, 'https://example.com/not-github'));
   console.log('Release allowlist, contact privacy, WebP metadata, discovery and conditional source links OK');
@@ -70,6 +71,15 @@ async function layout(page: Page): Promise<void> {
 async function metadata(page: Page, lang: Language, route: typeof routes[number]): Promise<void> {
   await layout(page);
   assert.equal(await page.locator('html').getAttribute('lang'), lang);
+  const repository = process.env.PUBLIC_SOURCE_URL ?? 'https://github.com/gobbi9/landing-page';
+  const source = page.locator('footer a.source');
+  if (repository) {
+    assert.equal(await source.getAttribute('href'), repository);
+    assert(await source.isVisible());
+    assert((await source.innerText()).includes(lang === 'de' ? 'Quellcode auf GitHub' : 'Source on GitHub'));
+  } else {
+    assert.equal(await source.count(), 0);
+  }
   for (const field of ['commit', 'tag', 'dirty'] as const) {
     assert.equal(await page.locator(`meta[name="git-${field}"]`).getAttribute('content'), String(version[field] ?? ''));
   }

@@ -193,7 +193,7 @@ function heading(c: Copy, route: Route): string {
   return route === '/' ? c.title : route === '/cv/' ? c.cv : c.stack;
 }
 
-export function page(route: Route, lang: Language, version: Revision, repository = ''): string {
+export function page(route: Route, lang: Language, version: Revision, repository = 'https://github.com/gobbi9/landing-page'): string {
   if (repository && !/^https:\/\/github\.com\/[a-zA-Z0-9-]+\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(repository)) {
     throw new Error('Expected an HTTPS GitHub repository URL without credentials, query strings or fragments');
   }

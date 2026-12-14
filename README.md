@@ -27,7 +27,7 @@ mise exec -- npm run preview
 
 Keep local planning documents and history backups in `.private/`. This directory is ignored by Git and excluded from the website build. Share only the reviewed Git history, not a copy of the working directory or its `.git` folder.
 
-To enable the localized source link, set the build-time environment variable `PUBLIC_SOURCE_URL` to the canonical HTTPS GitHub repository URL **only after** verifying it is publicly readable without authentication. Leave it unset for private previews. Never include a token, query string or fragment. The profile link is independent of the repository link.
+The localized footer links to [the public source](https://github.com/gobbi9/landing-page) by default. Set `PUBLIC_SOURCE_URL` at build time to override it with another public GitHub repository URL, or set it to an empty string to hide it for a private preview. The profile link is independent of the repository link.
 
 No blanket license is granted for the original code, illustrations, text or portraits. The reference photographs have separate licenses below. A public repository is not permission to reuse the author’s identity or portraits.
 
