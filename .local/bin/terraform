@@ -8,6 +8,26 @@ def reviewed_hash []: nothing -> string {
   open --raw $plan_file | hash sha256
 }
 
+# The provider can echo authenticated request URLs and response bodies. Only
+# expose numeric status codes and fixed descriptions, never provider text.
+def provider_failure [stderr: string, auth: record]: nothing -> string {
+  let detail = ($stderr | str replace --all $auth.CLOUDFLARE_API_TOKEN '' | str replace --all $auth.CLOUDFLARE_ACCOUNT_ID '' | str replace --all --regex '\s+' ' ')
+  let statuses = ($detail | parse --regex '(?i)\b(?<status>[45]\d{2}) (?:bad request|unauthorized|forbidden|not found|conflict|unprocessable|internal server|bad gateway|too many requests|service unavailable)' | get status | uniq)
+  let codes = ($detail | parse --regex '(?i)\bcode"?\s*[:=]\s*"?(?<code>\d{1,8})\b' | get code | uniq)
+  let reason = if $detail =~ '(?i)permission|unauthorized|forbidden|authentication error' {
+    'Access denied.'
+  } else if $detail =~ '(?i)(worker|service|script|environment|version).{0,60}(not found|does not exist|not deployed|no deployment|no active version|must be deployed)|deploy.{0,45}(worker|script).{0,20}first' {
+    'Worker, environment or deployment unavailable.'
+  } else if $detail =~ '(?i)already exists|conflict|already in use' {
+    'Existing resource conflict.'
+  } else if $detail =~ '(?i)saved plan is stale|different state lineage' {
+    'Saved plan no longer matches state.'
+  } else { 'Unclassified failure.' }
+  let http = if ($statuses | is-empty) { '' } else { $"HTTP ($statuses | str join ', '). " }
+  let api = if ($codes | is-empty) { '' } else { $"Cloudflare code ($codes | str join ', '). " }
+  $'($http)($api)($reason)'
+}
+
 def run_terraform [bin: string, command: string, args: list<string>] {
   let result = (protected $command { |auth, _previous|
     let envs = {CLOUDFLARE_API_TOKEN: $auth.CLOUDFLARE_API_TOKEN, TF_VAR_account_id: $auth.CLOUDFLARE_ACCOUNT_ID}
@@ -16,7 +36,8 @@ def run_terraform [bin: string, command: string, args: list<string>] {
       let summary = ($tf.stdout | str replace --all $auth.CLOUDFLARE_API_TOKEN '[redacted]' | str replace --all $auth.CLOUDFLARE_ACCOUNT_ID '[account]')
       {ok: true, summary: $summary}
     } else {
-      {ok: false, msg: $'Terraform ($command) failed. Inspect local state before retrying. Publication skipped.'}
+      let reason = (provider_failure $tf.stderr $auth)
+      {ok: false, msg: $'Terraform ($command) failed. ($reason) Inspect state before retrying. Publication skipped.'}
     }
   })
   print $result.summary

@@ -59,7 +59,12 @@ else if(tool==='mise') {
 } else if(tool==='node') {
  trace('check'); if(!authorized || mode==='preflight') process.exit(1);console.log('[]');
 } else if(tool==='terraform') {
- trace(args[0]);if(!authorized || mode==='terraform') process.exit(1);
+ trace(args[0]);if(!authorized) process.exit(1);
+ if(mode==='terraform') {
+  console.error('404 Not Found',JSON.stringify({errors:[{code:10007,message:'The specified Worker does not exist.'}],
+    token:process.env.CLOUDFLARE_API_TOKEN, account:process.env.TF_VAR_account_id, other:'sensitive-response'}));
+  process.exit(1);
+ }
 } else if(tool==='wrangler') {
  const dry=args.includes('--dry-run');trace(dry?'dry':'mock-upload');
  if(dry===authorized || (mode==='upload' && !dry)) process.exit(1);
@@ -94,7 +99,13 @@ try {
       assert.equal(events.filter(e => e === 'signout').length,2,scenario);
       assert.equal(events.at(-1),'signout');
     }
-    if (tf) assert(events.includes('apply'));
+    if (tf) {
+      assert(events.includes('apply'));
+      assert.match(result.stderr, /HTTP 404/);
+      assert.match(result.stderr, /Cloudflare code 10007/);
+      assert.match(result.stderr, /deployment unavailable/);
+      assert(!result.stderr.includes(account) && !result.stderr.includes('sensitive-response'));
+    }
     if (scenario === 'preflight') assert(events.includes('check'));
   }
 } finally { rmSync(temp,{recursive:true,force:true}); }
