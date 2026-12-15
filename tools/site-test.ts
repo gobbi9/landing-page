@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdir, readFile, readdir } from 'node:fs/promises';
 import type { Page } from 'playwright';
 import { launch } from './browser.ts';
+import { testArchive } from './old-test.ts';
 import { address, routes, languages, page as renderPage, type Language } from './pages.ts';
 import { preview } from './preview.ts';
 import { revision } from './revision.ts';
@@ -10,24 +13,38 @@ import { revision } from './revision.ts';
 const version = revision();
 
 const views = ['rio', 'braunschweig', 'karlsruhe'].flatMap(city => [city, `${city}-tall`, `places/${city}`]);
-const photos = ['then', 'then-small', 'now', 'now-small'].map(name => `portraits/${name}`);
+const photos = ['then', 'braunschweig', 'now'].flatMap(name => [`portraits/${name}`, `portraits/${name}-small`]);
 const pages = ['index.html', 'de/index.html', 'cv/index.html', 'de/cv/index.html', 'stack/index.html', 'de/stack/index.html'];
-const expected = [...pages, ...[...views, ...photos].map(file => `${file}.webp`),
+const fonts: Record<string, string> = {
+  'old/icons.woff2': '2adefcbc041e7d18fcf2d417879dc5a09997aa64d675b7a3c4b6ce33da13f3fe',
+  'old/roboto-light.woff2': '94a0ac8d73bb60a9cbe27a4fa36669104f6ffa37c8ff2df29313a6c0d3b64a75',
+  'old/roboto-medium.woff2': '1cd5c4b37938d932110ec043ce1cc766d18cacf7a4e7cffa6a539855d5bdc08d',
+  'old/roboto.woff2': 'b5c9c23bd12593523a46d79dd0aee80e3226bbde4c9ac05fc30a95e2c1510de0',
+};
+const archive = ['index.html', 'de/index.html', 'pt/index.html', 'old.js', 'old.css', 'fonts.txt', 'portrait.webp',
+  'itbi.webp', 'cg.webp', 'cv.webp', 'itbi-detail.webp', 'cg-detail.webp', 'cv-detail.webp'].map(file => 'old/' + file);
+const expected = [...pages, ...archive, ...Object.keys(fonts), ...[...views, ...photos].map(file => `${file}.webp`),
   'site.css', 'version.json', 'theme.js', 'favicon.svg', 'journey.js', 'language.js', 'robots.txt', 'llms.txt', 'sitemap.xml'];
 
 async function audit(): Promise<void> {
+  const tracked = execFileSync('git', ['ls-files', '-z'], {encoding: 'utf8'}).split('\0');
+  assert(!tracked.some(file => /\.(pdf|docx?|odt)$|(?:^|\/)(?:pdf|certificates)\//i.test(file)), 'Private document in the Git index');
   const files = await readdir('dist', { recursive: true, withFileTypes: true });
   const names = files.filter(file => !file.isDirectory()).map(file => `${file.parentPath}/${file.name}`.slice(5));
   assert.deepEqual(names.sort(), expected.sort(), 'Unexpected public files');
   for (const file of files) assert(!file.isSymbolicLink());
   for (const name of names) {
     const bytes = await readFile(`dist/${name}`);
+    if (name.endsWith('.woff2')) {
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), fonts[name], `Unreviewed font: ${name}`);
+      continue;
+    }
     if (name.endsWith('.webp')) {
       assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
       for (let i = 12; i < bytes.length;) {
         const chunk = bytes.toString('ascii', i, i + 4);
         // Chromium includes its display color profile on canvas exports only.
-        const colorProfile = chunk === 'ICCP' && !name.startsWith('portraits/');
+        const colorProfile = chunk === 'ICCP' && !name.startsWith('portraits/') && !name.startsWith('old/');
         assert(colorProfile || ['VP8 ', 'VP8L', 'VP8X', 'ALPH'].includes(chunk), `Unexpected image metadata in ${name}`);
         const size = bytes.readUInt32LE(i + 4);
         i += 8 + size + size % 2;
@@ -48,6 +65,7 @@ async function audit(): Promise<void> {
   }
   for (const file of ['llms.txt', 'sitemap.xml']) {
     const text = await readFile(`dist/${file}`, 'utf8');
+    assert(!text.includes('/old/'), 'Leave the Easter egg out of discovery files');
     for (const route of routes) for (const lang of languages) assert(text.includes('https://gobbi.info' + address(route, lang)));
   }
   const fixture = 'https://github.com/example/site';
@@ -115,18 +133,20 @@ async function metadata(page: Page, lang: Language, route: typeof routes[number]
 
 async function checkStills(page: Page): Promise<void> {
   await page.locator('.still').first().waitFor({state: 'visible'});
+  assert.equal(await page.locator('html.loading, html.skeleton').count(), 0);
   assert(await page.locator('canvas').isHidden());
   const pictures = page.locator('.still img, .portraits img');
-  assert.equal(await pictures.count(), 5);
+  assert.equal(await pictures.count(), 6);
   for (const photo of await pictures.all()) {
     assert(await photo.isVisible());
     await photo.scrollIntoViewIfNeeded();
     await photo.evaluate(node => (node as HTMLImageElement).decode());
   }
-  assert.equal(await page.locator('.portraits figcaption:visible').count(), 2);
+  assert.equal(await page.locator('.portraits figcaption:visible').count(), 3);
+  assert.equal(await page.locator('.portraits figure[aria-hidden]').count(), 0);
 }
 
-async function checkPortraitStartup(page: Page, base: string, lang: Language): Promise<void> {
+async function checkStartup(page: Page, base: string, lang: Language): Promise<void> {
   let resume!: () => void;
   const pending = new Promise<void>(resolve => { resume = resolve; });
   await page.route('**/journey.js', async route => {
@@ -135,16 +155,35 @@ async function checkPortraitStartup(page: Page, base: string, lang: Language): P
   }, {times: 1});
   const url = base + address('/', lang);
   const portraits = page.locator('.portraits');
+  const geometry = () => page.locator('.signature, .languages, .opening h1, .actions, canvas, .art-controls, #experience')
+    .evaluateAll(nodes => nodes.map(node => {
+      const {x, y, width, height} = node.getBoundingClientRect();
+      return {x, y, width, height};
+    }));
+  let initial;
   try {
     await page.goto(url, {waitUntil: 'commit'});
     await page.locator('.then img').evaluate(img => (img as HTMLImageElement).decode());
     await page.locator('.now').waitFor({state: 'attached'});
     assert.equal(await portraits.locator('figcaption:visible').count(), 1);
     assert.equal(await portraits.evaluate(node => node.clientWidth), await page.locator('.then').evaluate(node => node.clientWidth));
+    assert(await page.locator('canvas').isVisible());
+    assert(await page.locator('.art-controls button').isHidden());
+    assert(await page.locator('.opening h1').evaluate(node => getComputedStyle(node).backgroundImage !== 'none'));
+    initial = await geometry();
+    if (lang === 'de') {
+      // The copy becomes readable even when the script is still in flight.
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('h1')!).backgroundImage === 'none');
+      assert.deepEqual(await geometry(), initial);
+    }
   } finally {
     resume();
   }
   await page.locator('.painting .then[aria-hidden="false"]').waitFor();
+  await page.waitForLoadState('domcontentloaded');
+  assert.equal(await page.locator('html.loading, html.skeleton').count(), 0);
+  assert(await page.locator('.art-controls button').isVisible());
+  assert.deepEqual(await geometry(), initial, 'The first painting moved the page');
   await page.route('**/journey.js', route => route.abort());
   await page.reload();
   await checkStills(page);
@@ -173,7 +212,10 @@ async function review(page: Page, base: string, width: number, lang: Language): 
   await page.locator('.art-controls button:not(.playing)').waitFor();
   await page.locator('.actions a[href="#work"]').press('Enter');
   await page.waitForURL(url => url.hash === '#work');
-  await page.locator('.now.revealed').waitFor();
+  await page.locator('.braunschweig.revealed').waitFor();
+  assert.deepEqual(await page.locator('.portraits figcaption:visible').allTextContents(), ['2017']);
+  assert.equal(await page.locator('.braunschweig').getAttribute('aria-hidden'), 'false');
+  assert.equal(await page.locator('.now').getAttribute('aria-hidden'), 'true');
   assert.equal(await page.locator('.location').innerText(), 'Braunschweig');
   assert((await page.locator('#work').innerText()).includes('JITpay'));
   await page.screenshot({path: `${prefix}-work.png`});
@@ -186,9 +228,13 @@ async function review(page: Page, base: string, width: number, lang: Language): 
     return box.top >= 0 && box.bottom <= innerHeight;
   }), 'Canvas left the viewport');
   await page.screenshot({path: `${prefix}-contact.png`});
+  await renderAt(page, '#work');
+  assert.equal(await page.locator('.braunschweig').getAttribute('aria-hidden'), 'false');
+  assert.equal(await page.locator('.now img').evaluate(node => getComputedStyle(node).clipPath), 'inset(100%)');
   await renderAt(page, '#experience');
   assert.equal(await page.locator('.timeline li').count(), 8);
   assert.equal(await page.locator('.then').getAttribute('aria-hidden'), 'false');
+  assert.equal(await page.locator('.braunschweig img').evaluate(node => getComputedStyle(node).clipPath), 'inset(100%)');
   assert.equal(await page.locator('.location').innerText(), 'Rio de Janeiro');
   await layout(page);
   await renderAt(page, '#top');
@@ -213,13 +259,14 @@ const base = `http://127.0.0.1:${socket.port}`;
 const browser = await launch();
 const errors: string[] = [];
 try {
-  for (const [width, height, lang] of [[390, 844, 'de'], [1440, 900, 'en']] as const) {
+  await testArchive(browser, base, version);
+  for (const [width, height, lang] of [[390, 844, 'de'], [1440, 900, 'en'], [844, 390, 'en']] as const) {
     const startup = await browser.newPage({viewport: {width, height}, reducedMotion: 'no-preference'});
     startup.setDefaultTimeout(8000);
-    await checkPortraitStartup(startup, base, lang);
+    await checkStartup(startup, base, lang);
     await startup.close();
   }
-  console.log('Single portrait during delayed startup and both stills on script failure OK');
+  console.log('Stable loading skeleton, delayed script, single portrait and static fallback OK');
   for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [320, 568], [844, 390]]) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 900 });
     page.setDefaultTimeout(8000);

@@ -21,11 +21,16 @@ addEventListener('storage', event => {
     apply();
   }
 });
-// This script runs before the first paint. Deferred scripts will have either
-// started or failed by DOMContentLoaded, so a failed journey still shows both photos.
-root.classList.add('loading');
+// Reserve the illustrated layout before the body is parsed. Let visitors
+// read the text even if the deferred journey script is slow to arrive.
+if (document.currentScript?.hasAttribute('data-journey') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  root.classList.add('loading', 'skeleton');
+  setTimeout(() => root.classList.remove('skeleton'), 1500);
+}
 document.addEventListener('DOMContentLoaded', () => {
-  root.classList.remove('loading');
+  // If the deferred script failed, restore the stills and all three portraits.
+  root.classList.remove('skeleton');
+  if (!document.body.classList.contains('painting')) root.classList.remove('loading');
   const toggle = document.querySelector<HTMLButtonElement>('#theme')!;
   toggle.hidden = false;
   apply();

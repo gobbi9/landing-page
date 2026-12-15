@@ -1,6 +1,14 @@
 # Original personal photo; publish only metadata-stripped web copies.
 /portrait-young.*
 
+# Private CV, certificates and employment records.
+*.[pP][dD][fF]
+*.[dD][oO][cC]
+*.[dD][oO][cC][xX]
+*.[oO][dD][tT]
+**/certificates/
+**/pdf/
+
 /node_modules/
 /dist/
 /proof-frames/

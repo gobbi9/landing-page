@@ -1,3 +1,5 @@
+import './easter-egg.ts';
+
 function updateLinks(): void {
   for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')) {
     const target = new URL(link.href);

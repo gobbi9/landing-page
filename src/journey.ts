@@ -7,8 +7,7 @@ const canvas = landscape.querySelector('canvas')!;
 const play = landscape.querySelector('button')!;
 const place = landscape.querySelector<HTMLElement>('.location')!;
 const sections = [...document.querySelectorAll<HTMLElement>('[data-paint]')];
-const then = document.querySelector<HTMLElement>('.then')!;
-const now = document.querySelector<HTMLElement>('.now')!;
+const portraits = [...document.querySelectorAll<HTMLElement>('.portraits figure')];
 const waterline = document.querySelector<HTMLElement>('.waterline')!;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const noise = random(seed);
@@ -19,20 +18,35 @@ let frame = 0;
 let anchors: { y: number; p: number }[] = [];
 let playingSince: number | undefined;
 let paused: number | undefined;
-let previousEdge = -1;
+let previousPortrait = -1;
 const duration = 38_000;
 
 function portrait(p: number): void {
-  const edge = clamp((p - .404) / .152);
-  if (edge === previousEdge) return;
-  previousEdge = edge;
+  // The two washes never overlap. Derive every layer from the timeline so
+  // reverse scrolling and jumping straight to a city give the same result.
+  const position = clamp((p - .404) / .152) + clamp((p - .724) / .152);
+  if (position === previousPortrait) return;
+  const edge = position % 1;
+  const active = Math.round(position);
+  if (active !== Math.round(previousPortrait)) {
+    for (const [index, photo] of portraits.entries()) {
+      photo.classList.toggle('revealed', index === active);
+      photo.setAttribute('aria-hidden', String(index !== active));
+    }
+  }
+  previousPortrait = position;
+  for (let i = 1; i < portraits.length; i++) {
+    if (i <= position) portraits[i].style.setProperty('--edge', 'none');
+    else if (i >= position + 1) portraits[i].style.removeProperty('--edge');
+  }
+  if (edge === 0) {
+    waterline.style.removeProperty('--edge');
+    return;
+  }
   const contour = fibres.map((offset, i) => -6 + 132 * edge - i * .4 + offset);
   const bank = (shift: number) => contour.map((x, i) => `${x + shift}% ${i * 2}%`);
-  now.style.setProperty('--edge', `polygon(0% 0%,${bank(0)},0% 100%)`);
+  portraits[Math.ceil(position)].style.setProperty('--edge', `polygon(0% 0%,${bank(0)},0% 100%)`);
   waterline.style.setProperty('--edge', `polygon(${bank(1.7)},${bank(-2).reverse()})`);
-  now.classList.toggle('revealed', edge >= .5);
-  then.setAttribute('aria-hidden', String(edge >= .5));
-  now.setAttribute('aria-hidden', String(edge < .5));
 }
 
 function measure(): void {
@@ -64,11 +78,16 @@ function fallback(): void {
   cancelAnimationFrame(frame);
   frame = 0;
   playingSince = paused = scene = undefined;
-  previousEdge = -1;
+  previousPortrait = -1;
   landscape.hidden = true;
   document.body.classList.remove('painting');
-  for (const photo of [then, now]) photo.removeAttribute('aria-hidden');
-  now.classList.remove('revealed');
+  document.documentElement.classList.remove('loading');
+  for (const photo of portraits) {
+    photo.removeAttribute('aria-hidden');
+    photo.classList.remove('revealed');
+    photo.style.removeProperty('--edge');
+  }
+  waterline.style.removeProperty('--edge');
 }
 
 function update(time: number): void {
@@ -92,6 +111,7 @@ function update(time: number): void {
       const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
       if (!gl) return fallback();
       scene = painting(gl);
+      document.documentElement.classList.remove('loading');
     }
     scene.draw(p, document.documentElement.dataset.theme === 'dark');
   } catch (error) {

@@ -1,0 +1,171 @@
+{
+  "introducing": "Introducing",
+  "archive": "Archive",
+  "home": "Back to the current site",
+  "menu": "Menu",
+  "header": {
+    "about": "About",
+    "experience": "Experience",
+    "skills": "Skills",
+    "education": "Education",
+    "portfolio": "Portfolio",
+    "achievements": "Certificates",
+    "interests": "Hobbies",
+    "contact": "Contact",
+    "status": "Back-end Developer &amp; Server Administrator"
+  },
+  "about": {
+    "intro": "Hi there 👋, I'm a trilingual Brazilian programmer currently living in Germany. I'm a developer who likes challenges and to learn the newest technologies available in the market. I have hands-on experience with Java, JSF, Spring Boot, RxJava, Angular, React, JavaScript and Typescript development, MySQL and PostgreSQL databases and server management with Apache, Nginx and Traefik along with Docker, Kubernetes and Jenkins. Most of my expertise was acquired during many projects as Consultant at <a href=\"#codefrog\">CodeFrog GmbH</a> 🇩🇪. My first ever internship at <a href=\"#capgov\">CapGov</a> 🇧🇷 and my internship at <a href=\"#softdecc\">SoftDeCC</a> 🇩🇪 provided me with a solid basis. Furthermore I always like to experiment new web technologies by making smaller projects like <a href=\"#itbi\">ITBI</a>, <a href=\"#cg\">CG</a> and this website. Further details about each internship and project, are in <a href=\"#experience\">Experience</a> and <a href=\"#portfolios\">Portfolio</a>, respectively. Change the language in the <a href=\"#footer\">footer</a>.",
+    "current": "Current CV",
+    "contact": "Contact Me"
+  },
+  "experience": {
+    "title": "Experience",
+    "cstx": {
+      "title": "Full Stack Developer",
+      "place": "<a href=\"https://www.cstx.de\">CSTx Enterprise Solutions GmbH</a> - Brunswick",
+      "description": "Conception and implementation of an Angular Web Interface backed by a Spring Boot application, with the objective of automating two legacy Windows programs. Tech stack: Angular 12, Spring Boot, Java 11, RxJava, MS SQL Server, Oracle, Nginx, Azure AD and WinAppDriver."
+    },
+    "codefrog": {
+      "title": "Java Consultant",
+      "place": "<a href=\"https://www.codefrog.de\">CodeFrog GmbH</a> - Brunswick",
+      "description": "Remote internship followed by a permanent position where I had the opportunity to apply and expand my knowledge about Spring Boot and Scrum, besides learning about DDD, TDD, DevOps, Kubernetes, Docker, Gradle, NodeJS and Microservices. At the clients projects I also had the opportunity to use technologies like Ansible, Jenkins, Reactive Programming and others."
+    },
+    "softdecc": {
+      "title": "Java Developer",
+      "place": "<a href=\"https://www.softdecc.com\">SoftDeCC Software GmbH</a> - Munich",
+      "description": "One life changing job oportunity, my first job abroad full of new challenges, that I did not hesitate to face. While I was in the interchange program, I worked in the development of a Java application using the Spring framework and integrating with an existing platform. Other tools like JSP, Bootstrap and Spring WebFlow were used during the internship."
+    },
+    "capgov": {
+      "title": "Web Developer",
+      "place": "<a href=\"https://capgov.cos.ufrj.br\">CAPGov</a> - Rio de Janeiro",
+      "description": "This was my first official internship and it did not take long for me to be a valuable member of the development team. I took part in the development of the PPA project pertaining to the brazilian government. Tools like Hibernate, PostgreSQL, JSF, JBoss and data visualisation libraries such as Highcharts were used during the internship."
+    }
+  },
+  "skills": {
+    "title": "Skills",
+    "label": {
+      "professional": "Professional",
+      "personal": "Personal",
+      "language": "Language"
+    },
+    "java": "Java, Spring Boot",
+    "devops": "Docker, Kubernetes, Jenkins",
+    "node": "Node.js",
+    "server": "Apache, Nginx, Traefik",
+    "html_css": "HTML5, CSS3",
+    "js": "Javascript, Typescript",
+    "sql": "SQL (MySQL, PostgreSQL)",
+    "git": "GIT",
+    "punctuality": "Punctuality",
+    "dedicatedness": "Dedicatedness",
+    "leadership": "Leadership",
+    "entrepreneurship": "Entrepreneurship",
+    "communicativeness": "Communicativeness",
+    "efficiency": "Productivity",
+    "organization": "Organization",
+    "pt": "Portuguese (Native)",
+    "en": "English",
+    "de": "German"
+  },
+  "education": {
+    "title": "Education",
+    "ufrj": {
+      "title": "Bachelor degree in Computer Science",
+      "place": "Federal University of Rio de Janeiro (<a href=\"https://ufrj.br/\">UFRJ</a>)",
+      "description": "I was granted the oppportunity to study in a university that offers one of the best computer science course in Brazil. As a student I was able to give tutorials about Python programming, gain contacts that helped me get an internship spot at <a href=\"https://capgov.cos.ufrj.br\">CAPGov</a>, attend to language courses and get the change to do an exchange program at <a href=\"https://www.tum.de/\">TUM</a>."
+    },
+    "tum": {
+      "title": "Exchange program - Computer Science",
+      "place": "Technical University of Munich (<a href=\"https://www.tum.de/\">TUM</a>)",
+      "description": "Even though my time as exchange student at TUM was limited, it was one of the most life-changing experiences I've ever had. I had there the opportunity to study in one of the best computer science courses worldwide, better my german, attend to master level classes and language courses, and use the amazing infrastructure of the university to, for example, find an intership spot at <a href=\"https://www.softdecc.com\">SoftDeCC</a>."
+    },
+    "cefet": {
+      "title": "High school / academic high school in Informatics",
+      "place": "Federal Center for Technological Education of Rio de Janeiro (<a href=\"https://www.cefet-rj.br/\">CEFET/RJ</a>)",
+      "description": "A solid public high school institution where besides the usual high school courses, I also had introduction to programming and data structures in Pascal, object oriented programming in Java and C#, introduction to relational database modeling, UML and SQL, networking, operating systems and web development with HTML, CSS, JS, PHP and MySQL."
+    }
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "show_details": "Show Details",
+    "category": {
+      "1": "Educational",
+      "2": "Personal",
+      "all": "All"
+    },
+    "close": "Close",
+    "itbi": {
+      "title": "ITBI",
+      "date_label": "Release date",
+      "backend_label": "Back-end tools used",
+      "backend": "Java 8, Spring 4, Thymeleaf, Gradle, H2 Database",
+      "frontend_label": "Front-end tools used",
+      "frontend": "Bootstrap 3, JQuery, Google Charts",
+      "description": "This project was the final assignment of the databases lecture. The objective was to get some database in the internet, make its ER model and construct an web application that retrieved relevant and interesting information from the database through SQL queries. The chosen databases were the ITBI database and the \"Nota Carioca\" database from the <a href=\"https://www.data.rio/\">data.rio</a> website which provides a series of datasets related to the city of Rio de Janeiro. The ITBI (Imposto sobre Transmissão de Bens Imóveis) is a tax that has to be payed when acquiring/selling a real estate. In the dataset one can see which districts payed most and in which year and month from 2013 to 2016. The \"Nota Carioca\" is basically an eletronic invoice that replaces the old printed ones, and by collecting many of those one could get a discount in other taxes. In the database one can find out which districts of the city issued more of these eletronic invoices and in which year and month from to 2013 to 2016."
+    },
+    "cg": {
+      "title": "CG",
+      "date_label": "Release date",
+      "frontend_label": "Front-end tools used",
+      "frontend": "Bootstrap 3, JQuery, JS (ECMAScript 6), WebGL",
+      "description": "In this project you can find some assignments from the Computer Graphics lecture, made with pure WebGL."
+    },
+    "cv": {
+      "title": "My Curriculum Vitae",
+      "date_label": "Release date",
+      "backend_label": "Back-end tools used",
+      "backend": "Node.js, ECT, PM2",
+      "frontend_label": "Front-end tools used",
+      "frontend": "Bootstrap 3, JQuery",
+      "template_label": "Template made by",
+      "template": "<a href=\"https://themeforest.net/user/ravelweb\">Mohammad Asif @ Ravelweb</a>",
+      "description": "This is the website you are currently visiting. Aside from being an online version of my résumé, it was also an opportunity for me to experiment with Node.js with HTTP/2."
+    }
+  },
+  "certificates": {
+    "title": "Achievements &amp; Certificates",
+    "spring": {
+      "title": "Individual Workshop - Spring Framework",
+      "description": "A three day long workshop about the <a href=\"https://spring.io/projects/spring-framework\">Spring</a> framework for Java."
+    },
+    "c1": {
+      "title": "C1.1 Certificate in 'German as a foreign language'",
+      "description": "A C1 certificate in German issued by S + W speak + write."
+    },
+    "python": {
+      "title": "Tutor in Python",
+      "description": "I assisted students who were learning how to program in Python at the college."
+    }
+  },
+  "interests": {
+    "title": "Interests &amp; Hobbies",
+    "description": "I'm an introverted person that enjoys online PC gaming with friends, coding late in the night, watching TV series and movies, learning new languages and a peaceful cycle in the park.",
+    "items": [
+      "Coding",
+      "Linux",
+      "Music",
+      "Gaming",
+      "PC Building",
+      "Movies &amp; Series",
+      "Live streams",
+      "Languages",
+      "Cycling"
+    ]
+  },
+  "contact": {
+    "title": "Contact",
+    "location": "Brunswick, Germany",
+    "name": "Name",
+    "subject": "Subject",
+    "email": "E-mail address",
+    "message": "Message",
+    "send": "Send",
+    "notice": "Archived form. Messages are not sent."
+  },
+  "footer": {
+    "pt": "Português",
+    "en": "English",
+    "de": "Deutsch"
+  }
+}

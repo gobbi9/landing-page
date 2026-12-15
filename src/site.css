@@ -39,6 +39,7 @@ nav a:hover, [aria-current] { color: var(--rust); text-decoration: underline; te
 .languages a { justify-content: center; width: 42px; font-size: .9rem; }
 .languages span { color: var(--muted); }
 #theme { width: 44px; height: 44px; margin: 0 -.6rem 0 -1rem; flex: none; }
+[data-theme] #theme[hidden] { display: block; visibility: hidden; }
 #theme svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; vertical-align: middle; }
 [data-theme=dark] .moon, [data-theme=light] .sun { display: none; }
 .portraits { position: relative; display: flex; align-items: start; gap: .55rem; flex: none; margin-right: -.45rem; }
@@ -46,12 +47,10 @@ nav a:hover, [aria-current] { color: var(--rust); text-decoration: underline; te
 .portraits img { width: 100%; height: auto; display: block; border-radius: 24%; outline: 1px solid var(--line); outline-offset: -1px; }
 figcaption { font: italic 1rem/1.4 var(--book); }
 .portraits figcaption { font-size: .875rem; line-height: 1.15; text-align: center; margin-top: 2px; }
-@media (prefers-reduced-motion: no-preference) {
-  .loading .then + .now { display: none; }
-}
-.painting .now, .waterline { position: absolute; inset: 0; }
-.painting .now img, .waterline { clip-path: var(--edge, inset(100%)); }
-.painting .now:not(.revealed) figcaption, .painting .portraits:has(.revealed) .then figcaption { visibility: hidden; }
+.loading .then ~ figure { display: none; }
+.painting .then ~ figure, .waterline { position: absolute; inset: 0; }
+.painting .then ~ figure img, .waterline { clip-path: var(--edge, inset(100%)); }
+.painting .portraits figure:not(.revealed) figcaption { visibility: hidden; }
 .waterline { display: none; bottom: auto; aspect-ratio: 268/298; border-radius: 24%; background: #4088ad; opacity: .72; }
 .painting .waterline { display: block; }
 
@@ -84,11 +83,11 @@ p + p { margin-top: .9em; }
 #experience > a, .back { color: var(--rust); font-weight: 600; }
 
 /* Without the canvas the photographs stay next to the chapters they illustrate. */
-body:not(.painting) .story { max-width: 64rem; margin-inline: auto; }
-body:not(.painting) .story section { min-height: auto; max-width: 49rem; margin-inline: auto; }
+html:not(.loading) body:not(.painting) .story { max-width: 64rem; margin-inline: auto; }
+html:not(.loading) body:not(.painting) .story section { min-height: auto; max-width: 49rem; margin-inline: auto; }
 .still img { width: 100%; height: auto; display: block; }
 .still figcaption { text-align: center; margin: .6rem 0 1.7rem; }
-.painting .portfolio { display: grid; grid-template-columns: 44% 52%; gap: 4%; align-items: start; }
+:is(.loading, .painting) .portfolio { display: grid; grid-template-columns: 44% 52%; gap: 4%; align-items: start; }
 .story { grid-area: 1 / 1; min-width: 0; }
 .landscape { grid-area: 1 / 2; position: sticky; top: var(--head); height: var(--page); display: grid; align-content: center; justify-items: center; }
 canvas { display: block; width: 100%; min-width: 0; height: min(36vw, calc(var(--page) - 90px), 40rem); min-height: 200px; }
@@ -98,6 +97,42 @@ canvas { display: block; width: 100%; min-width: 0; height: min(36vw, calc(var(-
 .art-controls button.playing::before { height: 12px; width: 4px; border: solid var(--rust); border-width: 0 3px; }
 .trace { height: 1px; background: var(--line); flex: 1; }
 .trace::before { content: ''; display: block; background: var(--rust); width: var(--progress, 0%); height: 100%; }
+
+/* The real text sets every line break and the canvas reserves its final size. */
+.portfolio { --wash: color-mix(in srgb, var(--ink) 12%, var(--paper)); }
+.loading .story .still { display: none; }
+.loading .landscape[hidden] { display: grid; }
+.loading canvas {
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 30% 100%, color-mix(in srgb, var(--muted) 15%, transparent), transparent 64%),
+    linear-gradient(165deg, var(--wash), color-mix(in srgb, var(--rust) 7%, var(--paper)) 56%, var(--wash));
+}
+.loading .art-controls { position: relative; visibility: hidden; }
+.loading .art-controls::after {
+  content: ''; position: absolute; inset: 36% 0; visibility: visible;
+  background: linear-gradient(90deg, var(--wash) 24%, transparent 24% 76%, var(--wash) 76%);
+}
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .skeleton .opening :is(h1, p), .skeleton #experience h2 {
+    color: transparent;
+    background: linear-gradient(transparent 26%, var(--wash) 26% 74%, transparent 74%) 0 0 / 100% 1lh;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1lh), 67% calc(100% - 1lh), 67% 100%, 0 100%);
+  }
+  .skeleton .opening :is(h1, p) span { color: inherit; }
+  .skeleton .opening h1 {
+    background-image: linear-gradient(transparent 15%, var(--wash) 15% 85%, transparent 85%);
+    clip-path: polygon(0 0, 68% 0, 68% 1lh, 100% 1lh, 100% 100%, 0 100%);
+  }
+  .skeleton .opening :is(h1, p), .skeleton #experience h2, .loading .landscape {
+    animation: breathe 1.3s ease-in-out infinite alternate;
+  }
+  .opening :is(h1, p), #experience h2 { transition: color .18s ease-out; }
+  html:not(.loading) .painting .landscape { animation: reveal .22s ease-out; }
+  @keyframes breathe { from { opacity: .7; } to { opacity: 1; } }
+  @keyframes reveal { from { opacity: .2; } }
+}
+
 footer { justify-content: space-between; flex-wrap: wrap; padding: 1.6rem 0 2.5rem; border-top: 1px solid var(--line); font-size: .9rem; gap: .5rem 2rem; }
 footer span { color: var(--muted); margin-left: auto; }
 
@@ -138,8 +173,8 @@ dd { max-width: 50ch; }
   :root { --head: 94px; }
   header nav { display: none; }
   .back { display: inline-flex; }
-  html:has(.painting) { --plate: min(35svh, 68vw); }
-  .painting .portfolio { display: block; }
+  html:is(.loading, :has(.painting)) { --plate: min(35svh, 68vw); }
+  :is(.loading, .painting) .portfolio { display: block; }
   .landscape { margin-inline: -4%; height: var(--plate); background: var(--paper); z-index: 1; }
   canvas { height: calc(var(--plate) - 46px); min-height: 0; max-width: calc((var(--plate) - 46px) * 2.1); }
   .art-controls { width: 92%; min-height: 46px; }
@@ -161,7 +196,6 @@ dd { max-width: 50ch; }
   #theme { margin-left: -.65rem; }
   .portraits { gap: .3rem; }
   .portraits figcaption { font-size: .8rem; }
-  body:not(.painting) .masthead:has(.then) { flex-wrap: wrap; gap: .5rem; }
   .art-controls, .art-controls button { font-size: .84rem; }
   .opening p:not(.chapter) { font-size: 1.02rem; line-height: 1.45; margin-top: .65rem; }
   .story .opening h1 + p { margin-top: 1.05rem; }
@@ -180,8 +214,23 @@ dd { max-width: 50ch; }
   footer { padding-top: 1rem; }
   footer span { margin: 0; }
 }
+@media (max-width: 500px) {
+  /* The static version keeps all three photos beside the name and controls. */
+  html:not(.loading) body:not(.painting) .masthead:has(.then) {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 0 .6rem;
+    padding-block: 4px;
+    .portraits { grid-row: span 2; }
+    .signature { grid-column: span 2; }
+    .languages { margin-left: -.45rem; }
+  }
+}
+@media (max-width: 370px) {
+  html:not(.loading) body:not(.painting) .portraits:has(.then) figure { width: 42px; }
+}
 @media (max-height: 715px) and (max-width: 680px) {
-  html:has(.painting) { --plate: 28svh; }
+  html:is(.loading, :has(.painting)) { --plate: 28svh; }
   .story .opening { padding: .55rem 0 1rem; }
   .opening h1 { font-size: 2rem; }
   .opening .chapter { margin-bottom: .45rem; }
@@ -204,11 +253,11 @@ dd { max-width: 50ch; }
   canvas { height: calc(75svh - 50px); max-width: 140svh; }
 }
 @media (max-height: 530px) and (min-width: 640px) {
-  :root, html:has(.painting) { --head: 82px; --plate: 0px; }
+  :root, html:is(.loading, :has(.painting)) { --head: 82px; --plate: 0px; }
   .masthead { padding: 8px 0; }
   .portraits figure { width: 42px; }
   .portraits figcaption { font-size: .8rem; }
-  .painting .portfolio { display: grid; grid-template-columns: 49% 49%; gap: 2%; }
+  :is(.loading, .painting) .portfolio { display: grid; grid-template-columns: 49% 49%; gap: 2%; }
   .landscape { margin: 0; height: var(--page); }
   canvas { height: max(100px, calc(var(--page) - 56px)); max-width: min(100%, 130svh); min-height: 0; }
   .art-controls, .art-controls button { font-size: .8rem; }

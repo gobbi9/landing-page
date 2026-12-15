@@ -1,0 +1,309 @@
+/* The original gray Material CV, scoped to the archive documents. */
+@font-face { font-family: Roboto; src: url(./roboto-light.woff2); font-weight: 300; font-display: swap }
+@font-face { font-family: Roboto; src: url(./roboto.woff2); font-weight: 400; font-display: swap }
+@font-face { font-family: Roboto; src: url(./roboto-medium.woff2); font-weight: 500; font-display: swap }
+@font-face { font-family: Icons; src: url(./icons.woff2); font-display: block }
+
+:root {
+  --dark: #424242;
+  --cyan: #00bcd4;
+  --shadow: 0 2px 5px #00000029, 0 2px 10px #0000001f;
+  scroll-padding-top: 74px;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: #fafafa;
+  color: #606060;
+  font: 300 15px/1.43 Roboto, sans-serif;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, dd { margin: 0 }
+h1, h2 { font-size: 30px; text-align: center; line-height: 1.18 }
+h1, h3, a, dt, summary { font-weight: 400 }
+h2 { text-transform: uppercase; margin-bottom: 35px; font-weight: 500 }
+h3 { font-size: 18px }
+a { color: #008799; text-decoration: none }
+a:hover { text-decoration: underline }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #009eb5; outline-offset: 3px }
+i { font: normal 1em/1 Icons; display: inline-block }
+button, summary { cursor: pointer }
+button, input, textarea { font: inherit; color: inherit; border: 0; background: none }
+summary { list-style: none }
+summary::-webkit-details-marker { display: none }
+[hidden] { display: none !important }
+
+nav, .dark, .timeline h3 { background: var(--dark); color: white }
+nav { position: fixed; inset: 0 0 auto; z-index: 3; box-shadow: 0 2px 3px #0005 }
+nav a, header a, .dark a { color: inherit }
+nav a:hover, .dark a:hover, footer [aria-current] { color: #00dcf8; text-decoration: none }
+.wide { display: flex; justify-content: space-around; padding: 0 1%; line-height: 50px }
+.compact { display: none }
+.splash { display: none }
+
+header {
+  background: #4f4f4f;
+  color: white;
+  text-shadow: 1px 2px 4px #0007;
+  text-align: center;
+  font-size: 18px;
+  padding: 74px 16px 110px;
+  box-shadow: 0 3px 6px #0004;
+}
+main { width: min(1070px, 100% - 30px); margin: 18px auto 100px }
+section { margin-top: 110px }
+.card { background: white; box-shadow: var(--shadow); border-radius: 2px }
+.card.dark { background: var(--dark) }
+.intro { text-align: center; padding: 190px 5% 60px; position: relative }
+.intro img {
+  position: absolute;
+  top: -105px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: content-box;
+  background: #eee;
+  border: 5px solid white;
+  box-shadow: 0 3px 6px #0006;
+}
+.social, .actions, .action, .filters { display: flex; align-items: center; justify-content: center; flex-wrap: wrap }
+.social { font-size: 24px; gap: 22px }
+.social a { color: #999 }
+.social a:hover { color: var(--cyan) }
+.intro p { margin: 31px 0 42px; text-align: justify }
+.actions { gap: 24px }
+.action, .award i:last-child, .top {
+  background: var(--cyan);
+  color: white;
+  box-shadow: var(--shadow);
+  border-radius: 2px;
+}
+.action {
+  font-size: 14px;
+  min-height: 37px;
+  padding: 6px 30px;
+  gap: 7px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.action i { font-size: 20px }
+.action:hover, .project:hover, .top:hover { text-decoration: none; box-shadow: 0 5px 12px #0004 }
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(2, 43%);
+  justify-content: space-between;
+  align-items: start;
+  row-gap: 35px;
+  background: linear-gradient(var(--cyan), var(--cyan)) center / 2px 100% no-repeat;
+}
+.timeline article { position: relative }
+.timeline article:nth-child(even) { margin-top: 65px }
+.timeline article::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: calc(116.28% - 11px);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.timeline article:nth-child(even)::before { left: calc(-16.28% - 11px) }
+.timeline h3 { padding: 22px 20px }
+.timeline h3::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 100%;
+  border-top: 30px solid var(--dark);
+  border-right: 30px solid transparent;
+}
+.timeline article:nth-child(even) h3::after { left: auto; right: 100%; transform: scaleX(-1) }
+.position { padding: 16px 20px; font-weight: 400; line-height: 1.85 }
+.timeline p { padding: 0 20px 30px }
+
+.columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px }
+#skills .card { padding: 28px 24px }
+#skills h3 { text-align: center; font-size: 21px }
+.skill { display: grid; grid-template-columns: 1fr auto; margin: 22px 0 4px; gap: 12px 6px }
+.track { background: #212121; height: 3px; grid-column: 1 / -1 }
+.track div { background: white; height: 100%; position: relative }
+.track div::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: -4px;
+  background: white;
+  border-radius: 50%;
+  width: 11px;
+  height: 11px;
+}
+
+.filters { margin: 0 auto 30px; gap: 6px }
+.filters button { border-bottom: 2px solid transparent; font-weight: 400; padding: 8px 15px }
+.filters [aria-pressed=true] { border-color: var(--cyan) }
+.project { position: relative; aspect-ratio: 1.5; overflow: hidden }
+.project img { display: block; width: 100%; height: 100%; object-fit: cover }
+#cv img { object-fit: contain; padding: 10px }
+.project span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 12px 16px;
+  background: #242424db;
+  color: white;
+  font-size: 18px;
+}
+.project small { display: block; font-size: 14px; color: #00dcf8 }
+.project:hover img, .project:focus-visible img { transform: scale(1.08) }
+dialog {
+  width: min(1000px, 94vw);
+  max-height: 90dvh;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+dialog::backdrop { background: #000a }
+body:has(dialog[open]) { overflow: hidden }
+dialog form { position: sticky; top: 0; height: 0; text-align: right }
+dialog button { font-size: 30px; line-height: 40px; width: 44px; background: white }
+.detail { display: grid; grid-template-columns: 1fr 1fr; padding: 45px 32px 32px; gap: 28px }
+.detail img { width: 100%; box-shadow: var(--shadow) }
+.detail h3 { font-size: 25px }
+dt { margin-top: 12px }
+.award { align-self: start; text-align: center }
+.award summary { position: relative; padding-bottom: 54px }
+.award i:first-of-type { display: block; font-size: 70px; padding: 35px 0 20px; color: var(--dark) }
+.award span {
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  padding: 11px;
+  min-height: 82px;
+  background: var(--dark);
+  color: white;
+}
+.award i:last-child, .top {
+  border-radius: 50%;
+  width: 44px;
+  line-height: 44px;
+  text-align: center;
+}
+.award i:last-child { position: absolute; bottom: -22px; left: calc(50% - 22px) }
+.award[open] i:last-child { transform: rotate(180deg) }
+.award p { padding: 42px 24px 24px; color: white; background: var(--dark) }
+.award a { color: #00dcf8 }
+
+.interests { padding: 42px 24px; text-align: center }
+.interests ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; row-gap: 24px; margin-top: 40px }
+.interests li { flex: 1 0 105px }
+.interests i { display: block; font-size: 36px; margin-bottom: 12px; color: var(--dark) }
+.interests li:hover i { color: var(--cyan) }
+.contact { display: grid; grid-template-columns: 2fr 3fr; gap: 30px }
+.contact > * { padding: 40px }
+address { font-style: normal; letter-spacing: 1px; display: grid; align-content: center; gap: 32px; text-align: center }
+address i { display: block; font-size: 30px; margin-bottom: 8px }
+.contact label { font-size: 14px; display: block; margin-bottom: 20px }
+input, textarea { display: block; outline: none; width: 100%; border-bottom: 1px solid #aaa; resize: vertical; font-size: 16px }
+input:focus, textarea:focus { border-color: var(--cyan); box-shadow: 0 1px var(--cyan) }
+.contact button { margin-top: 16px; background: #777; cursor: default }
+footer { text-align: center; padding: 44px 20px }
+footer div { display: flex; justify-content: center; gap: 20px; margin-bottom: 18px }
+.top { position: fixed; bottom: 20px; right: 20px }
+
+@media (prefers-reduced-motion: no-preference) {
+  .splash {
+    display: block;
+    background: #1c1c1c;
+    color: white;
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 14px;
+    pointer-events: none;
+    opacity: 0;
+    animation: introduce .85s;
+  }
+  body:has(:target, :focus-within) .splash { visibility: hidden }
+  .splash span { display: block; margin-top: 5px; font-size: 20px }
+  .splash::before {
+    content: "";
+    display: block;
+    background: #00dcf8;
+    width: 50px;
+    height: 50px;
+    margin: min(200px, 30vh) auto 20px;
+    animation: flip .8s ease-in-out;
+  }
+  @keyframes introduce { 0%, 50% { opacity: 1 } }
+  @keyframes flip {
+    50% { transform: perspective(120px) rotateY(180deg) }
+    100% { transform: perspective(120px) rotateY(180deg) rotateX(180deg) }
+  }
+  html { scroll-behavior: smooth }
+  a, .project img, .award i:last-child { transition: color .2s, box-shadow .2s, transform .3s }
+  .project, dialog[open] { animation: appear .25s ease-out }
+  @keyframes appear { from { opacity: 0; transform: translateY(8px) } }
+}
+@media (hover: hover) {
+  .project span {
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    opacity: 0;
+    background: #242424be;
+  }
+  .project:hover span, .project:focus-visible span { opacity: 1 }
+}
+@media (scripting: none) { .filters { display: none } }
+@media (max-width: 1199px) { main { max-width: 940px } }
+@media (max-width: 991px) {
+  main { max-width: 720px }
+  .wide { display: none }
+  .compact { display: block }
+  .compact summary { padding: 0 20px; font-size: 21px; line-height: 50px }
+  .compact[open] summary { box-shadow: 0 0 0 100vmax #0006 }
+  .compact div {
+    position: absolute;
+    top: 50px;
+    background: white;
+    color: var(--dark);
+    box-shadow: var(--shadow);
+    overflow: auto;
+    max-height: calc(100dvh - 50px);
+    width: min(265px, 85vw);
+  }
+  .compact strong, .compact a { display: block; padding: 14px 22px }
+  .compact strong { background: var(--dark); color: white; font-weight: 500 }
+  .compact a:hover { background: #eee; color: #007888 }
+  .columns { gap: 15px }
+  #skills .card { padding: 24px 15px }
+  .contact > * { padding: 25px }
+  .contact { gap: 20px }
+  .filters button { padding-inline: 8px }
+  .project span { font-size: 15px }
+}
+@media (max-width: 767px) {
+  h1, h2 { font-size: 25px }
+  header { padding-top: 68px; font-size: 16px }
+  main { margin-bottom: 65px }
+  section { margin-top: 70px }
+  .intro { padding: 176px 6% 36px }
+  .social { gap: 16px }
+  .intro p { text-align: left; margin: 22px 0 30px }
+  .actions { gap: 14px }
+  .timeline, .columns, .detail, .contact { grid-template-columns: 1fr; gap: 28px }
+  .timeline { background-position: 10px center; padding-left: 46px }
+  .timeline article:nth-child(even) { margin-top: 0 }
+  .timeline article:nth-child(n)::before { left: -46px }
+  .timeline article:nth-child(n) h3::after { left: auto; right: 100%; transform: scaleX(-1); border-width: 20px }
+  #skills .card { padding-inline: 24px }
+  .detail { padding-inline: 20px }
+  .award + .award { margin-top: 18px }
+  .top { bottom: 10px; right: 10px }
+}

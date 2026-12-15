@@ -1,0 +1,171 @@
+{
+  "introducing": "Es wird Ihnen vorgestellt",
+  "archive": "Archiv",
+  "home": "Zurück zur aktuellen Seite",
+  "menu": "Menü",
+  "header": {
+    "about": "Über mich",
+    "experience": "Erfahrung",
+    "skills": "Fähigkeiten",
+    "education": "Bildung",
+    "portfolio": "Anwendungsportfolio",
+    "achievements": "Zertifikate",
+    "interests": "Hobbys",
+    "contact": "Kontakt",
+    "status": "Backend-Entwickler &amp; Systemadministrator"
+  },
+  "about": {
+    "intro": "Hallo 👋, ich bin ein dreisprachiger brasilianischer Entwickler, der momentan in Deutschland wohnt. Ich nehme gern Herausforderungen an und habe Spaß dabei, die neuesten verfügbaren Technologien im Markt zu lernen. Ich habe praktische Entwicklungserfahrung mit Java, JSF, Spring Boot, RxJava, Angular, React, JavaScript und Typescript. Zudem MySQL und PostgreSQL Datenbanken und Server-Verwaltung mit Apache, Nginx und Traefik zusammen mit Docker, Kubernetes und Jenkins. Größtenteils meiner Fachkenntnisse habe ich während meiner Festanstellung bei <a href=\"#codefrog\">CodeFrog GmbH</a> 🇩🇪 als Java Consultant erworben. Mein allererstes Praktikum bei <a href=\"#capgov\">CapGov</a> 🇧🇷 und mein Praktikum bei <a href=\"#softdecc\">SoftDeCC</a> 🇩🇪 sind die Grundlagen für alles gewesen. Außerdem habe ich immer gern mit neuen Web-Technologien experimentiert, indem ich kleinere Projekte wie <a href=\"#itbi\">ITBI</a>, <a href=\"#cg\">CG</a> und diese Webseite erstellt habe. Zusätzliche Details über jeweiliges Praktikum und Projekt, sind im <a href=\"#experience\">Erfahrung</a> bzw. <a href=\"#portfolios\">Anwendungsportfolio</a> zu finden. Die Sprache lässt sich <a href=\"#footer\">unten auf der Seite</a> ändern.",
+    "current": "Aktueller Lebenslauf",
+    "contact": "Kontakt aufnehmen"
+  },
+  "experience": {
+    "title": "Erfahrung",
+    "cstx": {
+      "title": "Full-Stack Entwickler",
+      "place": "<a href=\"https://www.cstx.de\">CSTx Enterprise Solutions GmbH</a> - Braunschweig",
+      "description": "Entwurf und Umsetzung von einer Angular Web Schnittstelle mit einem Spring Boot Backend zur Automatisierung von zwei Legacy Windows Anwendungen.Tech Stack: Angular 12, Spring Boot, Java 11, RxJava, MS SQL Server, Oracle, Nginx, Azure AD und WinAppDriver."
+    },
+    "codefrog": {
+      "title": "Java Consultant",
+      "place": "<a href=\"https://www.codefrog.de\">CodeFrog GmbH</a> - Braunschweig",
+      "description": "Remote Praktikum anschließend Festanstellung. Bei dem Unternehmen hatte ich die Gelegenheit, mein Wissen über Spring Boot und Scrum einzusetzen und zu vertiefen, und außerdem DDD, TDD, DevOps, Kubernetes, Docker, Gradle, NodeJS und Microservices lernen. Bei den Kundenprojekten habe ich die Möglichkeit, Technologien wie Ansible, Jenkins, Reactive Programming u.a. anzuwenden."
+    },
+    "softdecc": {
+      "title": "Java-Entwickler",
+      "place": "<a href=\"https://www.softdecc.com\">SoftDeCC Software GmbH</a> - München",
+      "description": "Eine lebensverändernde Arbeitsmöglichkeit. Diese war meine allererste Arbeit im Ausland. Die war voller Herausforderungen und Hindernisse, die ich furchtlos überwunden habe. Als ich im Austauschprogramm war, habe ich in der Entwicklung einer Java-Anwendung mittels des Spring-Frameworks und ihre Integration mit einer existierenden Plattform gearbeitet. Weitere Tools wie JSP, Boostrap und Spring-Webflow wurden auch verwendet."
+    },
+    "capgov": {
+      "title": "Web-Entwickler",
+      "place": "<a href=\"https://capgov.cos.ufrj.br\">CAPGov</a> - Rio de Janeiro",
+      "description": "Dieses war mein erstes offizielles Praktikum und nach weniger Zeit, wurde ich als ein wichtiges Mitglied des Entwicklungsteams betrachtet. Ich habe an der Entwicklung des zur brasilianischen Regierung gehörigen PPA Projekts teilgenommen. Tools wie Hibernate, PostgreSQL, JSF, JBoss und Datenvisualisierung Bibliotheken wie Highcharts wurden verwendet."
+    }
+  },
+  "skills": {
+    "title": "Fähigkeiten",
+    "label": {
+      "professional": "Professionell",
+      "personal": "Persönlich",
+      "language": "Sprachen"
+    },
+    "java": "Java, Spring Boot",
+    "devops": "Docker, Kubernetes, Jenkins",
+    "node": "Node.js",
+    "server": "Apache, Nginx, Traefik",
+    "html_css": "HTML5, CSS3",
+    "js": "Javascript, Typescript",
+    "sql": "SQL (MySQL, PostgreSQL)",
+    "git": "GIT",
+    "punctuality": "Pünktlichkeit",
+    "dedicatedness": "Engagement",
+    "leadership": "Führung",
+    "entrepreneurship": "Unternehmertum",
+    "communicativeness": "Gesprächigkeit",
+    "efficiency": "Produktivität",
+    "organization": "Ordnung",
+    "pt": "Portugiesisch (Muttersprache)",
+    "en": "Englisch",
+    "de": "Deutsch"
+  },
+  "education": {
+    "title": "Bildung",
+    "ufrj": {
+      "title": "Bachelor in Informatik",
+      "place": "Bundesuniversität Rio de Janeiro (<a href=\"https://ufrj.br/\">UFRJ</a>)",
+      "description": "Mir wurde die Möglichkeit geboten, an einer Universität zu studieren, die ein der besten Informatik-Kurse in Brasilien anbietet. Als Student konnte ich ein Tutorium über Programmierung auf Python leiten und Kontakte knüpfen. Sie haben mir dabei geholfen, eine Praktikumsstelle bei <a href=\"https://capgov.cos.ufrj.br\">CAPGov</a> zu bekommen. An der UFRJ habe ich zudem an einem Deutsch Sprachkurs und Austauschprogramm an der <a href=\"https://www.tum.de/\">TUM</a> teilgenommen."
+    },
+    "tum": {
+      "title": "Austauschprogramm - Informatik",
+      "place": "Technische Universität München (<a href=\"https://www.tum.de/\">TUM</a>)",
+      "description": "Die verbrachte Zeit als Austauschstudent an der TUM war kurz, allerdings hatte eine einzigartige positive Auswirkung auf mein Leben. Ich hatte dort die Möglichkeit, in einem der besten Informatik-Kurse der Welt zu studieren, meine Deutschkenntnisse zu verbessern, Mastervorlesungen und Sprachkursen mitzumachen und die verblüffende Infrastruktur der Universität in Anspruch zu nehmen. Damit konnte ich zum Beispiel eine Praktikumsstelle bei <a href=\"https://www.softdecc.com\">SoftDeCC</a> finden."
+    },
+    "cefet": {
+      "title": "Gymnasium",
+      "place": "Bundeszentrum für technische Bildung Celso Suckow da Fonseca (<a href=\"https://www.cefet-rj.br/\">CEFET/RJ</a>)",
+      "description": "Ein solides öffentliches Gymnasium, wo es neben den Kursen, mir Grundlagen zur Programmierung und Datenstrukturen auf Pascal, Objektorientierte Programmierung auf Java und C#, Grundlagen zu Datenbanken und Modellierung auf SQL bzw. UML, Grundlagen zu Netzwerken und Betriebssystemen sowie Web-Entwicklung mittels HTML, CSS, JS, PHP und MySQL vorgestellt wurden."
+    }
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "show_details": "Details anzeigen",
+    "category": {
+      "1": "Edukativ",
+      "2": "Persönlich",
+      "all": "Alle"
+    },
+    "close": "Schließen",
+    "itbi": {
+      "title": "ITBI",
+      "date_label": "Veröffentlichungsdatum",
+      "backend_label": "Verwendete Backend-Tools",
+      "backend": "Java 8, Spring 4, Thymeleaf, Gradle, H2 Database",
+      "frontend_label": "Verwendete Frontend-Tools",
+      "frontend": "Bootstrap 3, JQuery, Google Charts",
+      "description": "Dieses Projekt war die praktische Hausarbeit der Datenbanken-Vorlesung. Das Ziel war irgendeine Datenbank aus dem Internet zu holen, ihre ER-Modell zu machen und eine Web-Anwendung zu erstellen, die relevante und interessante Information aus der Datenbank durch SQL-Anfragen abfragen könnte. Die ausgewählten Datenbanken waren die ITBI und die \"Nota Carioca\" Datenbanken aus der <a href=\"https://www.data.rio/\">data.rio</a> Webseite, die verschiedene Datensätze bezüglich der Rio de Janeiro Stadt zur Verfügung stellt. Die ITBI (Imposto sobre Transmissão de Bens Imóveis) ist eine Steuer, die der Stadt beim Erwerben einer Immobilie gezahlt werden muss. Im Datensatz kann man sehen, welche Stadtteile und in welchem Monat bzw. Jahr am meisten ITBI-Steuer von 2013 bis zu 2016 bezahlt haben. Die \"Nota Carioca\" ist grundsätzlich eine elektronische Rechnung, die die alten Rechnungen ersetzen soll, und durch das Sammeln vieler dieser Rechnung kann man einen Rabatt für andere Steuern erhalten. Auf der Datenbank ist zu finden, welche Stadtteile mehr von diesen elektronischen Rechnungen erzeugt haben und in welchem Monat bzw. Jahr von 2013 bis zu 2016."
+    },
+    "cg": {
+      "title": "CG",
+      "date_label": "Veröffentlichungsdatum",
+      "frontend_label": "Verwendete Frontend-Tools",
+      "frontend": "Bootstrap 3, JQuery, JS (ECMAScript 6), WebGL",
+      "description": "In diesem Projekt können Sie einige Übungen aus der Computergrafik-Vorlesung sehen. Sie wurden mit reinem WebGL gemacht."
+    },
+    "cv": {
+      "title": "Mein Lebenslauf",
+      "date_label": "Veröffentlichungsdatum",
+      "backend_label": "Verwendete Backend-Tools",
+      "backend": "Node.js, ECT, PM2",
+      "frontend_label": "Verwendete Frontend-Tools",
+      "frontend": "Bootstrap 3, JQuery",
+      "template_label": "Template erstellt von",
+      "template": "<a href=\"https://themeforest.net/user/ravelweb\">Mohammad Asif @ Ravelweb</a>",
+      "description": "Dieses Projekt ist die Webseite, die Sie zur Zeit besuchen. Abgesehen davon, dass diese Webseite eine online Version meines Lebenslaufs ist, war sie auch eine Möglichkeit, mit Node.js und HTTP/2 zu experimentieren."
+    }
+  },
+  "certificates": {
+    "title": "Errungenschaften &amp; Zertifikate",
+    "spring": {
+      "title": "Individuelles Workshop - Spring Framework",
+      "description": "Ein dreitägiger Workshop über das Java <a href=\"https://spring.io/projects/spring-framework\">Spring-Framework</a>."
+    },
+    "c1": {
+      "title": "Zertifikat C1.1 in,Deutsch als Fremdsprache'",
+      "description": "Ein C1 Zertifikat in Deutsch von S + W speak + write ausgestellt."
+    },
+    "python": {
+      "title": "Python-Tutorium",
+      "description": "Ich war ein Python-Tutor und habe Studenten beim Lernen der Programmierung auf Python geholfen."
+    }
+  },
+  "interests": {
+    "title": "Interessen &amp; Hobbys",
+    "description": "Ich bin ein introvertierter Mensch, der gerne online PC-Spiele mit Freunden spielt, spätabends programmiert, TV-Serien und Filme schaut, neue Sprache lernt und im Park radelt.",
+    "items": [
+      "Programmierung",
+      "Linux",
+      "Musik",
+      "Zocken",
+      "PC-Bauen",
+      "Filme &amp; TV-Serien",
+      "Livestreams",
+      "Sprachen",
+      "Radeln"
+    ]
+  },
+  "contact": {
+    "title": "Kontakt",
+    "location": "Braunschweig, Deutschland",
+    "name": "Name",
+    "subject": "Betreff",
+    "email": "E-Mail Adresse",
+    "message": "Nachricht",
+    "send": "Senden",
+    "notice": "Archiviertes Formular. Es werden keine Nachrichten gesendet."
+  },
+  "footer": {
+    "pt": "Português",
+    "en": "English",
+    "de": "Deutsch"
+  }
+}

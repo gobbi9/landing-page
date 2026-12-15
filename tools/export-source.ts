@@ -14,9 +14,12 @@ const root = [
 ];
 const folders = [
   /^src\/(?:art\/)?[a-z-]+\.(?:css|ts|html|svg)$/,
-  /^src\/portraits\/(?:then|now)(?:-small)?\.webp$/,
+  /^src\/portraits\/(?:then|braunschweig|now)(?:-small)?\.webp$/,
   /^src\/places\/(?:rio|braunschweig|karlsruhe)\.webp$/,
-  /^tools\/(?:browser|build|career|inventory|pages|preflight|preview|proof|release-test|revision|site-test)\.ts$/,
+  /^src\/old\/(?:old\.(?:ts|css)|fonts\.txt|(?:icons|roboto(?:-light|-medium)?)\.woff2)$/,
+  /^src\/old\/(?:portrait|(?:itbi|cg|cv)(?:-detail)?)\.webp$/,
+  /^tools\/old\/(?:en|de|pt)\.json$/,
+  /^tools\/(?:browser|build|career|inventory|old|old-test|pages|preflight|preview|proof|release-test|revision|site-test)\.ts$/,
 ];
 const exporter = 'tools/export-source.ts';
 const git = (...args: string[]): string => execFileSync('git',['--no-pager',...args],{encoding:'utf8'});
@@ -31,11 +34,11 @@ for (const file of files) {
   if (file === exporter) continue;
   if (!root.includes(file) && !folders.some(pattern => pattern.test(file))) throw Error('Unreviewed tracked path. Update the source allowlist first.');
   if (!git('ls-tree',source.commit,'--',file).startsWith('100')) throw Error('Non-regular source file');
-  if (!file.endsWith('.webp')) check(git('show',source.commit + ':' + file),file);
+  if (!/\.(?:webp|woff2)$/.test(file)) check(git('show',source.commit + ':' + file),file);
   approved.push(file);
 }
 for (const file of readdirSync('dist',{recursive:true,withFileTypes:true})) {
-  if (file.isFile() && !file.name.endsWith('.webp')) check(readFileSync(join(file.parentPath,file.name),'utf8'),file.name);
+  if (file.isFile() && !/\.(?:webp|woff2)$/.test(file.name)) check(readFileSync(join(file.parentPath,file.name),'utf8'),file.name);
 }
 const built = JSON.parse(readFileSync('dist/version.json','utf8'));
 if (built.commit !== source.commit || built.dirty) throw Error('Rebuild the site from the clean source before exporting');

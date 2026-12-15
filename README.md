@@ -1,6 +1,6 @@
 # From Rio to Germany · Von Rio nach Deutschland
 
-Guilherme Gobbi’s bilingual portfolio, public CV and technology notes. Three original WebGL 2 watercolors follow the journey from Rio to Braunschweig and Karlsruhe. Select **Play journey** to watch the 38-second sequence from blank paper. Scrolling interrupts playback. With reduced motion, unavailable WebGL or disabled scripts, all three places and both portraits appear as stills. The site follows the system color scheme and remembers a manual override locally.
+Guilherme Gobbi’s bilingual portfolio, public CV and technology notes. Three original WebGL 2 watercolors follow the journey from Rio to Braunschweig and Karlsruhe. Select **Play journey** to watch the 38-second sequence from blank paper. Scrolling interrupts playback. The portraits follow the cities, from the younger Rio photo through the 2017 CV portrait in Braunschweig to the current Karlsruhe headshot. With reduced motion, unavailable WebGL or disabled scripts, all three places and portraits appear as stills. The site follows the system color scheme and remembers a manual override locally.
 
 ## Rebuild and review
 
@@ -22,6 +22,14 @@ mise exec -- npm run preview
 - `tools/career.ts` contains only allowlisted professional, educational and language details. The CV is HTML, not a copy or download of the private CV.
 - `tools/inventory.ts` describes the shared tool list. Planned delivery services are labeled separately until verified.
 - `src/portraits/` contains only cropped WebP derivatives. The private CV and original photos are not needed to build.
+
+## Archived CV
+
+Type `old` on any current page to visit the 2017–2021 CV archive. The shortcut ignores text fields and modifier shortcuts. Direct links work without JavaScript at `/old/` (English), `/old/de/` (German) and `/old/pt/` (Portuguese). The archive stays out of the navigation and sitemap and requests no indexing.
+
+`tools/old.ts` renders three static documents from the reviewed translations in `tools/old/`. The original site used the Decent Material CV design by Mohammad Asif at Ravelweb. The port loads its own styles, script, WebP images, Roboto and Font Awesome only under `/old/`. Font credits and license texts are in [src/old/fonts.txt](src/old/fonts.txt).
+
+The current HTML CV replaces the old PDF download. Certificate descriptions are text only. Keep all private documents out of the repository and public build. The contact form is a display copy with sending disabled. The archive has no server, map, CAPTCHA or third-party embeds.
 
 ## Public source and reuse
 

@@ -1,5 +1,6 @@
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { discovery, languages, page, routes } from './pages.ts';
+import { archiveLanguages, archivePage, archivePath } from './old.ts';
 import { revision } from './revision.ts';
 import { build } from 'esbuild';
 import { launch } from './browser.ts';
@@ -23,10 +24,22 @@ if (proof) {
   await mkdir(`${output}/places`, { recursive: true });
   for (const city of ['rio', 'braunschweig', 'karlsruhe']) await copyFile(`src/places/${city}.webp`, `${output}/places/${city}.webp`);
   await mkdir(`${output}/portraits`, { recursive: true });
-  for (const file of ['then', 'then-small', 'now', 'now-small']) {
+  for (const file of ['then', 'then-small', 'braunschweig', 'braunschweig-small', 'now', 'now-small']) {
     await copyFile(`src/portraits/${file}.webp`, `${output}/portraits/${file}.webp`);
   }
   const version = revision();
+  await build({
+    entryPoints: ['src/old/old.ts', 'src/old/old.css'], outdir: output + '/old',
+    bundle: true, minify: true, loader: { '.woff2': 'file' }, assetNames: '[name]',
+  });
+  for (const file of ['portrait.webp', 'cg.webp', 'cg-detail.webp', 'cv.webp', 'cv-detail.webp', 'itbi.webp', 'itbi-detail.webp', 'fonts.txt']) {
+    await copyFile(`src/old/${file}`, `${output}/old/${file}`);
+  }
+  for (const lang of archiveLanguages) {
+    const dir = output + archivePath(lang);
+    await mkdir(dir, { recursive: true });
+    await writeFile(`${dir}index.html`, archivePage(lang, version));
+  }
   await writeFile(`${output}/version.json`, JSON.stringify(version) + '\n');
   for (const lang of languages) {
     for (const route of routes) {

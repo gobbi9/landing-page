@@ -57,9 +57,8 @@ function copy(lang: Language) {
 type Copy = ReturnType<typeof copy>;
 
 function portrait({ t }: Copy, currentOnly: boolean): string {
-  const times = currentOnly ? ['now'] : ['then', 'now'];
-  return `<div class="portraits">${times.map(time => {
-    const label = time === 'then' ? t('Then', 'Damals') : t('Now', 'Heute');
+  const portraits = [['then', t('Then', 'Damals')], ['braunschweig', '2017'], ['now', t('Now', 'Heute')]];
+  return `<div class="portraits">${(currentOnly ? portraits.slice(-1) : portraits).map(([time, label]) => {
     return `<figure class="${time}"><img src="/portraits/${time}.webp" srcset="/portraits/${time}-small.webp 120w, /portraits/${time}.webp 268w" sizes="(max-width: 700px) 54px, 78px" width="268" height="298" alt="${t('Portrait of', 'Porträt von')} ${name}, ${label.toLowerCase()}">${currentOnly ? '' : `<figcaption>${label}</figcaption>`}</figure>`;
   }).join('')}<span class="waterline" aria-hidden="true"></span></div>`;
 }
@@ -215,7 +214,7 @@ export function page(route: Route, lang: Language, version: Revision, repository
   <link rel="canonical" href="${origin}${address(route, lang)}">
   ${[...languages, 'x-default'].map(l => `<link rel="alternate" hreflang="${l}" href="${origin}${address(route, l === 'de' ? 'de' : 'en')}">`).join('\n  ')}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script src="/theme.js"></script>
+  <script src="/theme.js"${home ? ' data-journey' : ''}></script>
   <link rel="stylesheet" href="/site.css">
   <script type="application/ld+json">${JSON.stringify(metadata)}</script>
   <script defer src="/language.js"></script>${home ? '\n  <script defer src="/journey.js"></script>' : ''}

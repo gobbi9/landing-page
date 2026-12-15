@@ -1,0 +1,171 @@
+{
+  "introducing": "Apresentando",
+  "archive": "Arquivo",
+  "home": "Voltar ao site atual",
+  "menu": "Menu",
+  "header": {
+    "about": "Sobre",
+    "experience": "Experiência",
+    "skills": "Habilidades",
+    "education": "Formação",
+    "portfolio": "Portfólio",
+    "achievements": "Certificados",
+    "interests": "Hobbies",
+    "contact": "Contato",
+    "status": "Desenvolvedor Back-end &amp; Administrador de Servidores"
+  },
+  "about": {
+    "intro": "Olá 👋, eu sou um programador trilíngue brasileiro que mora nesse momento na Alemanha. Eu sou um desenvolvedor que gosta de desafios e de aprender as tecnlogias mais novas disponíveis no mercado. Eu tenho experiência prática em desenvolvimento em Java, JSF, Spring Boot, RxJava, Angular, React, JavaScript e Typescript, bancos de dados MySQL e PostgreSQL além de gerenciamento de servidores com Apache, Nginx e Traefik junto com Docker, Kubernetes and Jenkins. A maior parte da minha expertise foi adquirida durante o meu emprego na <a href=\"#codefrog\">CodeFrog GmbH</a> 🇩🇪. Meu primeiro estágio de todos no <a href=\"#capgov\">CapGov</a> 🇧🇷 e meu estágio na <a href=\"#softdecc\">SoftDeCC</a> 🇩🇪 foram a base. Além disso, eu gosto de experimentar com novas tecnologias fazendo projetos menores como <a href=\"#itbi\">ITBI</a>, <a href=\"#cg\">CG</a> e esse site. Mais detalhes sobre cada estágio e projeto podem ser vistos em <a href=\"#experience\">Experiência</a> e <a href=\"#portfolios\">Portfólio</a> respectivamente. Mude o idioma no <a href=\"#footer\">rodapé</a>.",
+    "current": "Currículo atual",
+    "contact": "Entrar em contato"
+  },
+  "experience": {
+    "title": "Experiência",
+    "cstx": {
+      "title": "Desenvolvedor Full-Staack",
+      "place": "<a href=\"https://www.cstx.de\">CSTx Enterprise Solutions GmbH</a> - Brunsvique",
+      "description": "Concepção and desenvolvimento de uma interface web em Angular com um backend em Spring Boot com o objetivo de automatizar dois programas do Windows. Tech Stack: Angular 12, Spring Boot, Java 11, RxJava, MS SQL Server, Oracle, Nginx, Azure AD e WinAppDriver."
+    },
+    "codefrog": {
+      "title": "Consultor Java",
+      "place": "<a href=\"https://www.codefrog.de\">CodeFrog GmbH</a> - Brunsvique",
+      "description": "Estágio remoto seguido de contratação plena onde eu tive a oportunidade de aplicar e aprofundar meus conhecimentos de Spring Boot e Scrum, além de aprender sobre DDD, TDD, DevOps, Kubernetes, Docker, Gradle, NodeJS e Microservices. Nos projetos em que eu trabalhei tive a oportunidade de usar tecnologias como Ansible, Jenkins, Reactive Programming entre outras."
+    },
+    "softdecc": {
+      "title": "Desenvolvedor Java",
+      "place": "<a href=\"https://www.softdecc.com\">SoftDeCC Software GmbH</a> - Munique",
+      "description": "Uma oportunidade de trabalho que mudou completamente minha vida profissional, foi o meu primeiro trabalho no exterior e cheio de desafios e barreiras que eu encarei sem hesitar. Enquanto eu estava fazendo intercâmbio, eu trabalhei no desenvolvimento de uma aplicação Java usando o framework Spring e integração da mesma com uma plataforma existente. Outras ferramentas como JSP, Bootstrap e Spring WebFlow foram utilizadas durante o estágio."
+    },
+    "capgov": {
+      "title": "Desenvolvedor Web",
+      "place": "<a href=\"https://capgov.cos.ufrj.br\">CAPGov</a> - Rio de Janeiro",
+      "description": "Esse foi o meu primeiro estágio oficial e não levou muito tempo até que eu fosse considerando um membro importante da equipe de desenvolvimento. Eu participei do desenvolvimento do projeto PPA do governo brasileiro. Ferramentas como Hibernate, PostgreSQL, JSF, JBoss e bibliotecas de visualização de dados como Highcharts foram usadas durante o estágio."
+    }
+  },
+  "skills": {
+    "title": "Habilidades",
+    "label": {
+      "professional": "Profissional",
+      "personal": "Pessoal",
+      "language": "Idiomas"
+    },
+    "java": "Java, Spring Boot",
+    "devops": "Docker, Kubernetes, Jenkins",
+    "node": "Node.js",
+    "server": "Apache, Nginx, Traefik",
+    "html_css": "HTML5, CSS3",
+    "js": "Javascript, Typescript",
+    "sql": "SQL (MySQL, PostgreSQL)",
+    "git": "GIT",
+    "punctuality": "Pontualidade",
+    "dedicatedness": "Dedicação",
+    "leadership": "Liderança",
+    "entrepreneurship": "Empreendedorismo",
+    "communicativeness": "Comunicatividade",
+    "efficiency": "Eficiência",
+    "organization": "Organização",
+    "pt": "Português (Nativo)",
+    "en": "Inglês",
+    "de": "Alemão"
+  },
+  "education": {
+    "title": "Formação",
+    "ufrj": {
+      "title": "Bacharelado em Ciência da Computação",
+      "place": "Universidade Federal do Rio de Janeiro (<a href=\"https://ufrj.br/\">UFRJ</a>)",
+      "description": "Eu tive a oportunidade de estudar numa universidade que oferece um dos melhores cursos de Ciência da Computação do Brasil. Como estudante, consegui ministrar monitoria de programação em Python e fazer contatos que me ajudaram a conseguir uma vada de estágio no <a href=\"https://capgov.cos.ufrj.br\">CAPGov</a>, além de participar de cursos de línguas e ter a chance de fazer intercâmbio na <a href=\"https://www.tum.de/\">TUM</a>."
+    },
+    "tum": {
+      "title": "Intercâmbio - Ciência da Computação",
+      "place": "Universidade Técnica de Munique (<a href=\"https://www.tum.de/\">TUM</a>)",
+      "description": "Apesar do meu tempo na TUM ter sido limitado, ele foi uma das experiências mais únicas da minha vida. Lá eu tive a oportunidade de estudar em um dos melhores cursos de Ciência da Computação do planeta, melhorar meu alemão, assistir aulas de mestrado e de cursos de línguas, além de ter acesso à infraestrutura espetacular da faculdade que me possibilitou achar uma vaga de estágio na <a href=\"https://www.softdecc.com\">SoftDeCC</a>."
+    },
+    "cefet": {
+      "title": "Ensino Médio / Técnico em Informática",
+      "place": "Centro Federal de Educação Tecnológica Celso Suckow da Fonseca (<a href=\"https://www.cefet-rj.br/\">CEFET/RJ</a>)",
+      "description": "Uma instuição pública tradicional de ensino, onde além do ensino médio convencional, eu aprendi programação e estruturas de dados em Pascal, programação orientada à objetos com Java e C#, introdução a bancos de dados relacionais e modelagem dos mesmos usando SQL e UML respectivamente, introdução a sistemas operacionais e desenvolvimento web com HTML, CSS, JS, PHP e MySQL."
+    }
+  },
+  "portfolio": {
+    "title": "Portfólio",
+    "show_details": "Mostrar detalhes",
+    "category": {
+      "1": "Educacional",
+      "2": "Pessoal",
+      "all": "Todos"
+    },
+    "close": "Fechar",
+    "itbi": {
+      "title": "ITBI",
+      "date_label": "Data de lançamento",
+      "backend_label": "Ferramentas de Back-end utilizadas",
+      "backend": "Java 8, Spring 4, Thymeleaf, Gradle, H2 Database",
+      "frontend_label": "Ferramentas de Front-end utilizadas",
+      "frontend": "Bootstrap 3, JQuery, Google Charts",
+      "description": "Esse projeto foi o trabalho final da disciplina de banco de dados. O objetivo era obter algum banco de dados da Internet, fazer seu modelo ER e construir uma aplicação web que recuperasse informações relevantes e importantes do banco de dados por meio de consultas SQL. Os bancos de dados escolhidos foram o ITBI e a \"Nota Carioca\" do <a href=\"https://www.data.rio/\">data.rio</a> que provê uma série de datasets relacionados à cidade do Rio de Janeiro.O ITBI (Imposto sobre Transmissão de Bens Imóveis) deve ser pago ao Estado toda vez que há uma aquisição de um bem imóvel. No dataset é possível ver quais bairros pagaram mais ITBI e em que mês/ano no período de 2013 a 2016. A \"Nota Carioca\" é uma nota fiscal eletrônica, e ao juntar muitas dessas notas é possível ter desconto de outros impostos como o IPTU. No banco de dados é possível descobrir quais bairros geraram mais notas cariocas e em que mês/ano no período de 2013 a 2016."
+    },
+    "cg": {
+      "title": "CG",
+      "date_label": "Data de lançamento",
+      "frontend_label": "Ferramentas de Front-end utilizadas",
+      "frontend": "Bootstrap 3, JQuery, JS (ECMAScript 6), WebGL",
+      "description": "Nesse projeto estão tarefas da disciplina de Computação Gráfica, feitas com WebGL puro."
+    },
+    "cv": {
+      "title": "Meu currículo",
+      "date_label": "Data de lançamento",
+      "backend_label": "Ferramentas de Back-end utilizadas",
+      "backend": "Node.js, ECT, PM2",
+      "frontend_label": "Ferramentas de Front-end utilizadas",
+      "frontend": "Bootstrap 3, JQuery",
+      "template_label": "Template feito por",
+      "template": "<a href=\"https://themeforest.net/user/ravelweb\">Mohammad Asif @ Ravelweb</a>",
+      "description": "Essa é a página web, na qual você se encontra. Além de ser uma versão online do meu currículo, fazê-la foi uma oportunidade de aprender Node.js com HTTP/2."
+    }
+  },
+  "certificates": {
+    "title": "Conquistas &amp; Certificados",
+    "spring": {
+      "title": "Workshop Individual - Spring Framework",
+      "description": "Um workshop que durou três dias sobre o framework <a href=\"https://spring.io/projects/spring-framework\">Spring</a> para Java."
+    },
+    "c1": {
+      "title": "Certificado C1.1 em,Alemão como Língua Estrangeira'",
+      "description": "Um certificado C1 da língua alemã emitido por S + W speak + write."
+    },
+    "python": {
+      "title": "Monitoria de Python",
+      "description": "Eu ajudei estudantes na faculdade a aprender a programar em Python."
+    }
+  },
+  "interests": {
+    "title": "Interesses &amp; Hobbies",
+    "description": "Eu sou uma pessoa introvertida que gosta de jogar online com os amigos no PC, programar até tarde da noite, assistir filmes e seriados, aprender novas línguas e andar de bicicleta.",
+    "items": [
+      "Programar",
+      "Linux",
+      "Música",
+      "Jogar",
+      "Montar PCs",
+      "Filmes &amp; Seriados",
+      "Live streams",
+      "Línguas",
+      "Andar de bicicleta"
+    ]
+  },
+  "contact": {
+    "title": "Contato",
+    "location": "Brunsvique, Alemanha",
+    "name": "Nome",
+    "subject": "Assunto",
+    "email": "Endereço de e-mail",
+    "message": "Mensagem",
+    "send": "Enviar",
+    "notice": "Formulário arquivado. As mensagens não são enviadas."
+  },
+  "footer": {
+    "pt": "Português",
+    "en": "English",
+    "de": "Deutsch"
+  }
+}

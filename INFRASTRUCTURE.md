@@ -55,7 +55,7 @@ mise exec -- npm run test:release
 deploy --dry-run
 ```
 
-The dry run builds and tests all six HTML documents and the allowlisted public files, then runs the pinned Wrangler in local dry-run mode. The release tests use a disposable PATH of test doubles. None of these checks verifies live Cloudflare access or the actual 1Password prompt behavior.
+The dry run builds and tests the six current pages, three archived CV translations and allowlisted public files, then runs the pinned Wrangler in local dry-run mode. The release tests use a disposable PATH of test doubles. None of these checks verifies live Cloudflare access or the actual 1Password prompt behavior.
 
 For authorized cloud operations only, supply `LANDING_OP_ACCOUNT` (the intended 1Password account), `LANDING_TOKEN_REF` and `LANDING_ACCOUNT_REF` (secret references, never values) outside Git. The wrappers clear inherited provider credentials, sign out before and after authorization, and stop on denial. Confirm that **two consecutive** authorized `tf plan` runs each require fresh user approval. If the desktop integration silently reuses a session, stop. Leave `LANDING_FRESH_AUTH_CONFIRMED` unset until this has been verified. Its value `yes` is an explicit operator attestation, not a technical test of biometrics.
 
