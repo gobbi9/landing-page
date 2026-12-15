@@ -21,7 +21,11 @@ addEventListener('storage', event => {
     apply();
   }
 });
+// This script runs before the first paint. Deferred scripts will have either
+// started or failed by DOMContentLoaded, so a failed journey still shows both photos.
+root.classList.add('loading');
 document.addEventListener('DOMContentLoaded', () => {
+  root.classList.remove('loading');
   const toggle = document.querySelector<HTMLButtonElement>('#theme')!;
   toggle.hidden = false;
   apply();

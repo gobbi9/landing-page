@@ -46,6 +46,9 @@ nav a:hover, [aria-current] { color: var(--rust); text-decoration: underline; te
 .portraits img { width: 100%; height: auto; display: block; border-radius: 24%; outline: 1px solid var(--line); outline-offset: -1px; }
 figcaption { font: italic 1rem/1.4 var(--book); }
 .portraits figcaption { font-size: .875rem; line-height: 1.15; text-align: center; margin-top: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .loading .then + .now { display: none; }
+}
 .painting .now, .waterline { position: absolute; inset: 0; }
 .painting .now img, .waterline { clip-path: var(--edge, inset(100%)); }
 .painting .now:not(.revealed) figcaption, .painting .portraits:has(.revealed) .then figcaption { visibility: hidden; }

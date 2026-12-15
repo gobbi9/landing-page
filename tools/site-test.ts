@@ -126,6 +126,30 @@ async function checkStills(page: Page): Promise<void> {
   assert.equal(await page.locator('.portraits figcaption:visible').count(), 2);
 }
 
+async function checkPortraitStartup(page: Page, base: string, lang: Language): Promise<void> {
+  let resume!: () => void;
+  const pending = new Promise<void>(resolve => { resume = resolve; });
+  await page.route('**/journey.js', async route => {
+    await pending;
+    await route.continue();
+  }, {times: 1});
+  const url = base + address('/', lang);
+  const portraits = page.locator('.portraits');
+  try {
+    await page.goto(url, {waitUntil: 'commit'});
+    await page.locator('.then img').evaluate(img => (img as HTMLImageElement).decode());
+    await page.locator('.now').waitFor({state: 'attached'});
+    assert.equal(await portraits.locator('figcaption:visible').count(), 1);
+    assert.equal(await portraits.evaluate(node => node.clientWidth), await page.locator('.then').evaluate(node => node.clientWidth));
+  } finally {
+    resume();
+  }
+  await page.locator('.painting .then[aria-hidden="false"]').waitFor();
+  await page.route('**/journey.js', route => route.abort());
+  await page.reload();
+  await checkStills(page);
+}
+
 async function renderAt(page: Page, id: string): Promise<void> {
   await page.evaluate(id => document.querySelector(id)!.scrollIntoView(), id);
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
@@ -189,6 +213,13 @@ const base = `http://127.0.0.1:${socket.port}`;
 const browser = await launch();
 const errors: string[] = [];
 try {
+  for (const [width, height, lang] of [[390, 844, 'de'], [1440, 900, 'en']] as const) {
+    const startup = await browser.newPage({viewport: {width, height}, reducedMotion: 'no-preference'});
+    startup.setDefaultTimeout(8000);
+    await checkPortraitStartup(startup, base, lang);
+    await startup.close();
+  }
+  console.log('Single portrait during delayed startup and both stills on script failure OK');
   for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [320, 568], [844, 390]]) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 900 });
     page.setDefaultTimeout(8000);
