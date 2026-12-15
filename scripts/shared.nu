@@ -14,7 +14,9 @@ export def --env clean_environment [] {
   })
   if ($names | is-not-empty) { hide-env --ignore-errors ...$names }
   $env.WRANGLER_SEND_METRICS = 'false'
-  $env.WRANGLER_LOG = 'info'
+  # Wrangler prints the version receipt at "log", which "info" suppresses.
+  $env.WRANGLER_LOG = 'log'
+  $env.WRANGLER_WRITE_LOGS = 'false'
   $env.CHECKPOINT_DISABLE = '1'
   $env.TF_WORKSPACE = 'default'
 }

@@ -10,7 +10,7 @@ const name = 'gobbi-landing-page';
 const rules = { id: '4'.repeat(32), kind: 'zone', phase: 'http_request_transform', zone_id: zone };
 const https = { id: '7'.repeat(32), kind: 'zone', phase: 'http_request_dynamic_redirect', zone_id: zone };
 const domains = ['gobbi.info', 'cv.gobbi.info'].map((hostname, i) => ({
-  id: String(i+5).repeat(32), service: name, environment: 'production', hostname, zone_id: zone, account_id: account,
+  id: String(i+5).repeat(40), service: name, environment: 'production', hostname, zone_id: zone, account_id: account,
 }));
 const state = { version: 4, resources: [
   {mode: 'managed', type: 'cloudflare_worker', name: 'site', instances: [{attributes: {id: worker, account_id: account, name}}]},
@@ -26,8 +26,16 @@ function api(existing: boolean, conflict = ''): (path: string) => Promise<unknow
     if (path.startsWith('/zones?')) return [{ id: zone, account: {id: account}, name: 'gobbi.info', status: 'active', paused: false }];
     if (path.endsWith('/workers/workers')) return existing ? [{id: conflict === 'identity' ? zone : worker, name}] : [];
     if (path.endsWith('/routes')) return conflict === 'route' ? [{pattern: '*.gobbi.info/*'}] : [];
-    if (path.endsWith('/domains')) return existing ? domains : [];
-    if (path.includes('/dns_records?')) return conflict === 'dns' ? [{type:'CNAME',meta:{}}] : [{type:'MX'}];
+    if (path.endsWith('/domains')) {
+      if (conflict === 'domain-id') return [{...domains[0], id:'a'.repeat(40)}, domains[1]];
+      return existing ? domains : [];
+    }
+    if (path.includes('/dns_records?')) {
+      if (conflict === 'dns') return [{type:'CNAME',meta:{}}];
+      const domain = domains.find(d => path.endsWith('name=' + d.hostname))!;
+      const meta = {origin_worker_id: conflict === 'dns-owner' ? domains[1].id : domain.id, read_only: conflict !== 'writable'};
+      return existing ? [{type:'MX'}, {type:'AAAA',meta}] : [{type:'MX'}];
+    }
     if (path.endsWith('/rulesets')) {
       if (!existing) return [];
       if (conflict === 'before-redirect') return [rules];
@@ -51,7 +59,9 @@ for (const operation of ['plan', 'apply', 'publish'] as const) {
     await assert.rejects(preflight(operation, account, withRedirect, api(true, conflict)), /redirect/);
   }
 }
-for (const conflict of ['route','identity','dns','rules','disabled']) await assert.rejects(preflight('publish',account,withRedirect,api(true,conflict)));
+for (const conflict of ['route','identity','dns','dns-owner','writable','rules','disabled','domain-id']) {
+  await assert.rejects(preflight('publish',account,withRedirect,api(true,conflict)));
+}
 await assert.rejects(preflight('publish',account,null,api(false)));
 await assert.rejects(preflight('plan',account,null,api(true)));
 
@@ -89,7 +99,9 @@ else if(tool==='mise') {
 } else if(tool==='wrangler') {
  const dry=args.includes('--dry-run');trace(dry?'dry':'mock-upload');
  if(dry===authorized || (mode==='upload' && !dry)) process.exit(1);
- console.log('Current Version ID: 11111111-2222-3333-4444-555555555555');
+ if(process.env.WRANGLER_LOG==='log' && process.env.WRANGLER_WRITE_LOGS==='false') {
+  console.log('Current Version ID: 11111111-2222-3333-4444-555555555555');
+ }
 } else process.exit(99);
 `;
 try {

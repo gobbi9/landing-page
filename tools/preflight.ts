@@ -26,6 +26,10 @@ function id(value: unknown): string {
   requireThat(typeof value === 'string' && /^[a-f0-9-]{32,36}$/i.test(value), 'Missing or invalid identifier');
   return value;
 }
+function domainId(value: unknown): string {
+  // Workers Custom Domains can use 40 hex digits, unlike zone and account IDs.
+  return typeof value === 'string' && /^[a-f0-9]{40}$/i.test(value) ? value : id(value);
+}
 
 // Inspect only the default workspace in this root. No state or API response is logged.
 function localIds(state: unknown, account: string, zoneId: string): Map<string, string> {
@@ -51,7 +55,7 @@ function localIds(state: unknown, account: string, zoneId: string): Map<string, 
         ids.set(entry.phase, id(attrs.id));
       } else {
         requireThat(address === 'cloudflare_workers_custom_domain.site' && typeof attrs.hostname === 'string' && hosts.includes(attrs.hostname) && instance.index_key === attrs.hostname && attrs.service === worker, 'Unexpected custom domain in state');
-        ids.set(attrs.hostname, id(attrs.id));
+        ids.set(attrs.hostname, domainId(attrs.id));
       }
     }
   }
@@ -73,7 +77,7 @@ export async function preflight(operation: Operation, account: string, state: un
   const ids = localIds(state, account, zoneId);
   const owned = (key: string, matches: Item[]): Item | undefined => {
     if (matches.length === 0 && !ids.has(key) && operation !== 'publish') return undefined;
-    requireThat(matches.length === 1 && id(matches[0].id) === ids.get(key), `Missing or unowned ${key}`);
+    requireThat(matches.length === 1 && ids.has(key) && matches[0].id === ids.get(key), `Missing or unowned ${key}`);
     return matches[0];
   };
   const target = owned('worker', list(await read(`${a}/workers`)).filter(w => w.name === worker));
@@ -87,7 +91,9 @@ export async function preflight(operation: Operation, account: string, state: un
     for (const record of records) {
       requireThat(typeof record.type === 'string', 'Unrecognized DNS record');
       if (['A', 'AAAA', 'CNAME'].includes(record.type)) {
-        requireThat(domain && item(record.meta).origin_worker === true, `Conflicting web DNS record at ${host}`);
+        // Cloudflare links managed DNS records to the Custom Domain binding.
+        const meta = item(record.meta);
+        requireThat(domain && target && meta.read_only === true && meta.origin_worker_id === domain.id, `Conflicting web DNS record at ${host}`);
       }
     }
   }
