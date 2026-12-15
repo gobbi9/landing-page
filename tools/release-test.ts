@@ -8,6 +8,7 @@ import { preflight } from './preflight.ts';
 const account = '1'.repeat(32), zone = '2'.repeat(32), worker = '3'.repeat(32);
 const name = 'gobbi-landing-page';
 const rules = { id: '4'.repeat(32), kind: 'zone', phase: 'http_request_transform', zone_id: zone };
+const https = { id: '7'.repeat(32), kind: 'zone', phase: 'http_request_dynamic_redirect', zone_id: zone };
 const domains = ['gobbi.info', 'cv.gobbi.info'].map((hostname, i) => ({
   id: String(i+5).repeat(32), service: name, environment: 'production', hostname, zone_id: zone, account_id: account,
 }));
@@ -16,6 +17,10 @@ const state = { version: 4, resources: [
   {mode: 'managed', type: 'cloudflare_ruleset', name: 'language', instances: [{attributes: rules}]},
   {mode: 'managed', type: 'cloudflare_workers_custom_domain', name: 'site', instances: domains.map(attributes => ({attributes,index_key:attributes.hostname}))},
 ] };
+const withRedirect = { version: 4, resources: [
+  ...state.resources,
+  {mode: 'managed', type: 'cloudflare_ruleset', name: 'https', instances: [{attributes: https}]},
+] };
 function api(existing: boolean, conflict = ''): (path: string) => Promise<unknown> {
   return async path => {
     if (path.startsWith('/zones?')) return [{ id: zone, account: {id: account}, name: 'gobbi.info', status: 'active', paused: false }];
@@ -23,14 +28,30 @@ function api(existing: boolean, conflict = ''): (path: string) => Promise<unknow
     if (path.endsWith('/routes')) return conflict === 'route' ? [{pattern: '*.gobbi.info/*'}] : [];
     if (path.endsWith('/domains')) return existing ? domains : [];
     if (path.includes('/dns_records?')) return conflict === 'dns' ? [{type:'CNAME',meta:{}}] : [{type:'MX'}];
-    if (path.endsWith('/rulesets')) return existing ? [rules] : [];
+    if (path.endsWith('/rulesets')) {
+      if (!existing) return [];
+      if (conflict === 'before-redirect') return [rules];
+      if (conflict === 'redirect-id') return [rules, {...https, id: '8'.repeat(32)}];
+      return [rules, https];
+    }
     if (path.endsWith(rules.id)) return {...rules, rules: [{ref:'gobbi_landing_page_lang_de', action:'rewrite',enabled:true}, ...(conflict === 'rules' ? [{}] : [])]};
+    if (path.endsWith(https.id)) return {...https, rules: [
+      {ref: 'gobbi_landing_page_https', action: 'redirect', enabled: conflict !== 'disabled'},
+      ...(conflict === 'extra-redirect' ? [{ref: 'another_service', action: 'redirect'}] : []),
+    ]};
     throw new Error('Unexpected API call');
   };
 }
 await preflight('plan', account, null, api(false));
-await preflight('publish', account, state, api(true));
-for (const conflict of ['route','identity','dns','rules']) await assert.rejects(preflight('publish',account,state,api(true,conflict)));
+for (const operation of ['plan', 'apply', 'publish'] as const) {
+  await preflight(operation, account, state, api(true, 'before-redirect'));
+  await preflight(operation, account, withRedirect, api(true));
+  await assert.rejects(preflight(operation, account, state, api(true)), /unowned http_request_dynamic_redirect/);
+  for (const conflict of ['before-redirect', 'redirect-id', 'extra-redirect']) {
+    await assert.rejects(preflight(operation, account, withRedirect, api(true, conflict)), /redirect/);
+  }
+}
+for (const conflict of ['route','identity','dns','rules','disabled']) await assert.rejects(preflight('publish',account,withRedirect,api(true,conflict)));
 await assert.rejects(preflight('publish',account,null,api(false)));
 await assert.rejects(preflight('plan',account,null,api(true)));
 

@@ -3,8 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 const worker = 'gobbi-landing-page';
 const zone = 'gobbi.info';
 const hosts = [zone, `cv.${zone}`];
-const rule = 'gobbi_landing_page_lang_de';
-const phase = 'http_request_transform';
+const entryPoints = [
+  { address: 'cloudflare_ruleset.language', phase: 'http_request_transform', ref: 'gobbi_landing_page_lang_de', action: 'rewrite' },
+  { address: 'cloudflare_ruleset.https', phase: 'http_request_dynamic_redirect', ref: 'gobbi_landing_page_https', action: 'redirect' },
+];
 type Item = Record<string, unknown>;
 type Read = (path: string) => Promise<unknown>;
 export type Operation = 'plan' | 'apply' | 'publish';
@@ -35,17 +37,18 @@ function localIds(state: unknown, account: string, zoneId: string): Map<string, 
     if (resource.mode === 'data') continue;
     requireThat(resource.mode === 'managed' && !resource.module, 'Unexpected state resource');
     const address = `${resource.type}.${resource.name}`;
+    const entry = entryPoints.find(e => e.address === address);
     for (const instance of list(resource.instances)) {
       requireThat(!instance.deposed && !instance.status, 'Reconcile deposed or tainted resources first');
       const attrs = item(instance.attributes);
-      if (address !== 'cloudflare_ruleset.language') requireThat(attrs.account_id === account, 'Account differs from state');
+      if (!entry) requireThat(attrs.account_id === account, 'Account differs from state');
       if (address !== 'cloudflare_worker.site') requireThat(attrs.zone_id === zoneId, 'Zone differs from state');
       if (address === 'cloudflare_worker.site') {
         requireThat(attrs.name === worker, 'Unexpected Worker name');
         ids.set('worker', id(attrs.id));
-      } else if (address === 'cloudflare_ruleset.language') {
-        requireThat(attrs.phase === phase, 'Unexpected ruleset phase');
-        ids.set('rewrite', id(attrs.id));
+      } else if (entry) {
+        requireThat(attrs.phase === entry.phase, 'Unexpected ruleset phase');
+        ids.set(entry.phase, id(attrs.id));
       } else {
         requireThat(address === 'cloudflare_workers_custom_domain.site' && typeof attrs.hostname === 'string' && hosts.includes(attrs.hostname) && instance.index_key === attrs.hostname && attrs.service === worker, 'Unexpected custom domain in state');
         ids.set(attrs.hostname, id(attrs.id));
@@ -88,14 +91,18 @@ export async function preflight(operation: Operation, account: string, state: un
       }
     }
   }
-  const rulesets = list(await read(`${z}/rulesets`)).filter(r => r.phase === phase);
-  const entry = owned('rewrite', rulesets);
-  if (entry) {
+  const rulesets = list(await read(`${z}/rulesets`));
+  for (const { phase, ref, action } of entryPoints) {
+    const matches = rulesets.filter(r => r.phase === phase);
+    // Content-only releases can precede the first approved redirect apply.
+    if (operation === 'publish' && action === 'redirect' && !ids.has(phase) && !matches.length) continue;
+    const entry = owned(phase, matches);
+    if (!entry) continue;
     requireThat(entry.kind === 'zone', 'Unexpected ruleset owner');
     const live = item(await read(`${z}/rulesets/${id(entry.id)}`));
     const rules = list(live.rules);
-    requireThat(live.id === entry.id && live.phase === phase && rules.length === 1 && rules[0].ref === rule && rules[0].action === 'rewrite', 'Refusing to replace unrelated URL rewrite rules');
-    if (operation === 'publish') requireThat(rules[0].enabled === true, 'Language rule disabled');
+    requireThat(live.id === entry.id && live.phase === phase && rules.length === 1 && rules[0].ref === ref && rules[0].action === action, `Refusing to replace unrelated ${action} rules`);
+    if (operation === 'publish') requireThat(rules[0].enabled === true, `Disabled ${action} rule`);
   }
   if (operation !== 'publish' || !target?.deployed_on) return [];
   const info = item(await read(`${a}/scripts/${worker}/deployments`));
